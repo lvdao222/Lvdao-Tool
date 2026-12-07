@@ -147,6 +147,10 @@ namespace WpfApp1
                 _ = RefreshDeviceInfoAsync();
                 _ = RefreshDriverStatusAsync();
             }
+            else if (tag == "kernel")
+            {
+                UpdateKernelSetupVisibility();
+            }
             else if (tag == "flash")
                 _ = RefreshFlashGateAsync();
             else if (tag == "partition")
@@ -276,11 +280,19 @@ namespace WpfApp1
             DocSourceText.Text = _settings.DocsDirectory;
             LoadDocuments();
             LoadArtifacts();
+            LoadConfigIntoUi();
+            UpdateKernelSetupVisibility();
             StatusText.Text = "设置已保存";
         }
 
         private void LoadConfigIntoUi()
         {
+            if (string.IsNullOrWhiteSpace(_settings.BuildDirectory))
+            {
+                ConfigPreviewBox.Text = "还没有选择内核工程目录。请在上方“选择工程目录”里指定 kernel-docs 的 release\\build。";
+                return;
+            }
+
             var configPath = Path.Combine(_settings.BuildDirectory, "config.sh");
             if (!File.Exists(configPath))
             {
@@ -344,11 +356,22 @@ namespace WpfApp1
 
         private void UpdateConfigPreview()
         {
+            if (string.IsNullOrWhiteSpace(_settings.BuildDirectory))
+            {
+                ConfigPreviewBox.Text = "还没有选择内核工程目录。";
+                return;
+            }
             ConfigPreviewBox.Text = BuildOverlay().Render(Path.Combine(_settings.BuildDirectory, "config.sh"));
         }
 
         private void SaveConfigOverlay_Click(object sender, RoutedEventArgs e)
         {
+            if (string.IsNullOrWhiteSpace(_settings.BuildDirectory))
+            {
+                UpdateKernelSetupVisibility();
+                StatusText.Text = "先选择内核工程目录";
+                return;
+            }
             var overlay = BuildOverlay();
             var configPath = Path.Combine(_settings.BuildDirectory, "config.sh");
             var path = Path.Combine(_settings.BuildDirectory, "config.local.sh");
@@ -386,6 +409,13 @@ namespace WpfApp1
             if (_buildProcess is { HasExited: false })
             {
                 BuildStatusText.Text = "已有构建在运行";
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(_settings.BuildDirectory))
+            {
+                UpdateKernelSetupVisibility();
+                BuildStatusText.Text = "先选择内核工程目录";
                 return;
             }
 
@@ -1156,16 +1186,13 @@ namespace WpfApp1
 
     public sealed class LvdaoLocalSettings
     {
-        public string ProjectRoot { get; set; } = DefaultProjectRoot;
-        public string BuildDirectory { get; set; } = Path.Combine(DefaultProjectRoot, "release", "build");
-        public string OutputDirectory { get; set; } = Path.Combine(DefaultProjectRoot, "release", "out");
+        public string ProjectRoot { get; set; } = "";
+        public string BuildDirectory { get; set; } = "";
+        public string OutputDirectory { get; set; } = "";
         public string WslDistro { get; set; } = "Ubuntu-24.04";
         public string FirmwareDirectory { get; set; } = "";
         public string DocsRoot { get; set; } = "";
         public string DocsDirectory => DocsRoot;
-
-        private static string DefaultProjectRoot =>
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "oneplus13-baka");
 
         private static string SettingsPath =>
             System.IO.Path.Combine(

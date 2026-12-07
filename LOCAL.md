@@ -2,7 +2,9 @@
 
 只服务一台 OnePlus 13：`CPH2653` / `sun` / `CPH2653_17.0.0.102(EX01)` / Android 17。
 
-本仓库是 [Smart-Paocai/VioletToolBox](https://github.com/Smart-Paocai/VioletToolBox) 的本地 fork，保留上游 GPL-3.0 许可，不发布、不向上游提 PR。上游 WPF 外壳仍在，新的工作台是独立窗口；旧版工具通过侧栏“打开旧版工具”进入。
+本仓库是 [Smart-Paocai/VioletToolBox](https://github.com/Smart-Paocai/VioletToolBox) 的本地 fork，保留上游 GPL-3.0 许可，不向上游提 PR。上游 WPF 外壳仍在，新的工作台是独立窗口；旧版工具通过侧栏“打开旧版工具”进入。
+
+本仓库只含源码，不含第三方二进制；`KernelPatch/`、`LKM_Patch/`、`drivers/`、EDL 工具和发布产物请从各自上游获取（见 README）。
 
 ## 启动
 
@@ -25,7 +27,7 @@ Start-Process 'VioletToolBox\bin\Debug\net8.0-windows\win-x64\VioletToolBox.exe'
 - `精选工具`：把外部项目里好用的方法接成本地一键动作（固件库、分卷安装、模块管理、完整性自检、boot 解析、日志、Shizuku、super 合并、ROM 体检、反回滚、可逆精简、救援引导、开机日志诊断、分区角色）。
 - `精选项目`：只做仓库索引，点卡片跳转到对应页面或本地功能。
 - `驱动与连接`：检测 OnePlus 13 的 USB 实例、驱动包与 ADB 状态；一键导入随包驱动、选择 INF、下载 Google 官方驱动、重启 ADB、导出本机驱动。
-- `文档`：只索引你自己在设置里选择的本地 Markdown 目录，仓库不附带文档。
+- `文档`：默认索引工程根目录下的本地 Markdown，也可以在设置里改成别的目录。
 - `设置`：工程根目录、构建目录、产物目录、WSL 发行版。
 
 ## 驱动
@@ -45,6 +47,11 @@ Start-Process 'VioletToolBox\bin\Debug\net8.0-windows\win-x64\VioletToolBox.exe'
 - `exe/fix_usb3.bat`：USB3 修复脚本
 
 ## 配置覆盖层
+
+首次进入 `内核工坊` 会先显示确认页：说明需要配合
+[lvdao222/oneplus13-a17-kernel-docs](https://github.com/lvdao222/oneplus13-a17-kernel-docs)
+使用，并由你自己选择工程根目录、构建脚本目录（`release\build`）和产物目录。默认路径为空，
+选好并确认后才进入勾选配置的工坊界面。确认页和 `设置` 页修改的是同一份 `settings.json`。
 
 `内核工坊` 不直接修改 `config.sh`。它生成 `config.local.sh`，先 `source` 原 `config.sh`，再覆盖勾选项，然后调用：
 
