@@ -1,0 +1,264 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="LvdaoWindowColor">#FFF7F8FC</Color>
+    <Color x:Key="LvdaoSidebarColor">#FFEEF1F9</Color>
+    <Color x:Key="LvdaoCardColor">#FFFFFFFF</Color>
+    <Color x:Key="LvdaoCardBorderColor">#FFE2E6F0</Color>
+    <Color x:Key="LvdaoTextColor">#FF2B2D3A</Color>
+    <Color x:Key="LvdaoTextSecondaryColor">#FF6B7080</Color>
+    <Color x:Key="LvdaoAccentColor">#FF7C9ED9</Color>
+    <Color x:Key="LvdaoAccentDeepColor">#FF4F6FAE</Color>
+    <Color x:Key="LvdaoAccentSoftColor">#FFE8EEFB</Color>
+    <Color x:Key="LvdaoPinkColor">#FFF2A7C3</Color>
+    <Color x:Key="LvdaoPinkDeepColor">#FFC0557F</Color>
+    <Color x:Key="LvdaoPinkSoftColor">#FFFCEFF5</Color>
+    <Color x:Key="LvdaoSuccessColor">#FF3FAE7A</Color>
+    <Color x:Key="LvdaoWarningColor">#FFD99A2B</Color>
+    <Color x:Key="LvdaoDangerColor">#FFD9534F</Color>
+    <Color x:Key="LvdaoCodeColor">#FFF6F7FB</Color>
+
+    <SolidColorBrush x:Key="LvdaoWindowBrush" Color="{StaticResource LvdaoWindowColor}" />
+    <SolidColorBrush x:Key="LvdaoSidebarBrush" Color="{StaticResource LvdaoSidebarColor}" />
+    <SolidColorBrush x:Key="LvdaoCardBrush" Color="{StaticResource LvdaoCardColor}" />
+    <SolidColorBrush x:Key="LvdaoCardBorderBrush" Color="{StaticResource LvdaoCardBorderColor}" />
+    <SolidColorBrush x:Key="LvdaoTextBrush" Color="{StaticResource LvdaoTextColor}" />
+    <SolidColorBrush x:Key="LvdaoTextSecondaryBrush" Color="{StaticResource LvdaoTextSecondaryColor}" />
+    <SolidColorBrush x:Key="LvdaoAccentBrush" Color="{StaticResource LvdaoAccentColor}" />
+    <SolidColorBrush x:Key="LvdaoAccentDeepBrush" Color="{StaticResource LvdaoAccentDeepColor}" />
+    <SolidColorBrush x:Key="LvdaoAccentSoftBrush" Color="{StaticResource LvdaoAccentSoftColor}" />
+    <SolidColorBrush x:Key="LvdaoPinkBrush" Color="{StaticResource LvdaoPinkColor}" />
+    <SolidColorBrush x:Key="LvdaoPinkDeepBrush" Color="{StaticResource LvdaoPinkDeepColor}" />
+    <SolidColorBrush x:Key="LvdaoPinkSoftBrush" Color="{StaticResource LvdaoPinkSoftColor}" />
+    <SolidColorBrush x:Key="LvdaoSuccessBrush" Color="{StaticResource LvdaoSuccessColor}" />
+    <SolidColorBrush x:Key="LvdaoWarningBrush" Color="{StaticResource LvdaoWarningColor}" />
+    <SolidColorBrush x:Key="LvdaoDangerBrush" Color="{StaticResource LvdaoDangerColor}" />
+    <SolidColorBrush x:Key="LvdaoCodeBrush" Color="{StaticResource LvdaoCodeColor}" />
+
+    <FontFamily x:Key="LvdaoFont">MiSans, Microsoft YaHei UI</FontFamily>
+
+    <Style x:Key="LvdaoCardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource LvdaoCardBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource LvdaoCardBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect BlurRadius="20" ShadowDepth="2" Direction="270" Opacity="0.07" Color="#FF4F6FAE" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="LvdaoPageTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource LvdaoFont}" />
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource LvdaoTextBrush}" />
+    </Style>
+
+    <Style x:Key="LvdaoSectionTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource LvdaoFont}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource LvdaoTextBrush}" />
+    </Style>
+
+    <Style x:Key="LvdaoCaptionStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource LvdaoFont}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource LvdaoTextSecondaryBrush}" />
+    </Style>
+
+    <Style x:Key="LvdaoValueStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource LvdaoFont}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{StaticResource LvdaoTextBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="LvdaoPrimaryButtonStyle" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource LvdaoFont}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Background" Value="{StaticResource LvdaoAccentDeepBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="18,10" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="12"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.88" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.72" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.42" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="LvdaoSecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource LvdaoPrimaryButtonStyle}">
+        <Setter Property="Foreground" Value="{StaticResource LvdaoAccentDeepBrush}" />
+        <Setter Property="Background" Value="{StaticResource LvdaoAccentSoftBrush}" />
+    </Style>
+
+    <Style x:Key="LvdaoDangerButtonStyle" TargetType="Button" BasedOn="{StaticResource LvdaoPrimaryButtonStyle}">
+        <Setter Property="Background" Value="{StaticResource LvdaoDangerBrush}" />
+    </Style>
+
+    <Style x:Key="LvdaoGhostButtonStyle" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource LvdaoFont}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource LvdaoTextSecondaryBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="10"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="#11000000" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="LvdaoNavListBoxStyle" TargetType="ListBox">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Foreground" Value="{StaticResource LvdaoTextSecondaryBrush}" />
+                    <Setter Property="FontFamily" Value="{StaticResource LvdaoFont}" />
+                    <Setter Property="FontSize" Value="14" />
+                    <Setter Property="Padding" Value="14,12" />
+                    <Setter Property="Margin" Value="0,2" />
+                    <Setter Property="Cursor" Value="Hand" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border x:Name="Root" Background="Transparent" CornerRadius="12"
+                                        Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Root" Property="Background" Value="#80FFFFFF" />
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="Root" Property="Background" Value="{StaticResource LvdaoCardBrush}" />
+                                        <Setter Property="Foreground" Value="{StaticResource LvdaoAccentDeepBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="LvdaoTextBoxStyle" TargetType="TextBox">
+        <Setter Property="FontFamily" Value="{StaticResource LvdaoFont}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource LvdaoTextBrush}" />
+        <Setter Property="Background" Value="{StaticResource LvdaoCodeBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource LvdaoCardBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Root" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource LvdaoAccentBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="LvdaoToggleStyle" TargetType="CheckBox">
+        <Setter Property="FontFamily" Value="{StaticResource LvdaoFont}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource LvdaoTextBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="44" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="Track" Width="40" Height="22" CornerRadius="11"
+                                Background="#FFD8E1E9" HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <Ellipse x:Name="Thumb" Width="16" Height="16" Fill="White"
+                                     HorizontalAlignment="Left" Margin="3,0,0,0">
+                                <Ellipse.Effect>
+                                    <DropShadowEffect BlurRadius="4" ShadowDepth="1" Opacity="0.2" />
+                                </Ellipse.Effect>
+                            </Ellipse>
+                        </Border>
+                        <ContentPresenter Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Track" Property="Background" Value="{StaticResource LvdaoAccentBrush}" />
+                            <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
+                            <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Track" Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="LvdaoDataGridStyle" TargetType="DataGrid">
+        <Setter Property="FontFamily" Value="{StaticResource LvdaoFont}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Background" Value="{StaticResource LvdaoCardBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource LvdaoCardBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="RowHeight" Value="34" />
+        <Setter Property="GridLinesVisibility" Value="Horizontal" />
+        <Setter Property="HorizontalGridLinesBrush" Value="#FFEDF2F7" />
+        <Setter Property="HeadersVisibility" Value="Column" />
+        <Setter Property="AutoGenerateColumns" Value="False" />
+        <Setter Property="CanUserAddRows" Value="False" />
+        <Setter Property="SelectionMode" Value="Single" />
+        <Setter Property="SelectionUnit" Value="FullRow" />
+    </Style>
+</ResourceDictionary>

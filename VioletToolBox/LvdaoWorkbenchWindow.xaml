@@ -1,0 +1,1477 @@
+<Window x:Class="WpfApp1.LvdaoWorkbenchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="滤叨工具箱"
+        Icon="pack://application:,,,/Lvdao.ico"
+        Width="1180" Height="780" MinWidth="980" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None" AllowsTransparency="False"
+        Background="{StaticResource LvdaoWindowBrush}"
+        FontFamily="{StaticResource LvdaoFont}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="232" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="{StaticResource LvdaoSidebarBrush}"
+                MouseLeftButtonDown="Chrome_MouseLeftButtonDown"
+                BorderBrush="{StaticResource LvdaoCardBorderBrush}" BorderThickness="0,0,1,0">
+            <Grid Margin="18,26,18,18">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel MouseLeftButtonDown="Chrome_MouseLeftButtonDown">
+                    <TextBlock Text="滤叨工具箱" FontSize="21" FontWeight="SemiBold"
+                               Foreground="{StaticResource LvdaoTextBrush}" />
+                    <TextBlock Text="OnePlus 13 · CPH2653" FontSize="12" Margin="0,4,0,0"
+                               Foreground="{StaticResource LvdaoTextSecondaryBrush}" />
+                </StackPanel>
+
+                <ListBox x:Name="NavList" Grid.Row="1" Margin="0,24,0,0"
+                         Style="{StaticResource LvdaoNavListBoxStyle}"
+                         SelectionChanged="NavList_SelectionChanged">
+                    <ListBoxItem Content="总览" Tag="overview" />
+                    <ListBoxItem Content="设备" Tag="device" />
+                    <ListBoxItem Content="内核工坊" Tag="kernel" />
+                    <ListBoxItem Content="刷入与救砖" Tag="flash" />
+                    <ListBoxItem Content="可视刷写" Tag="partition" />
+                    <ListBoxItem Content="文件传输" Tag="files" />
+                    <ListBoxItem Content="精选工具" Tag="toolkit" />
+                    <ListBoxItem Content="精选项目" Tag="projects" />
+                    <ListBoxItem Content="文档" Tag="docs" />
+                    <ListBoxItem Content="设置" Tag="settings" />
+                    <ListBoxItem Content="驱动与连接" Tag="driver" />
+                </ListBox>
+
+                <StackPanel Grid.Row="2">
+                    <Border Background="{StaticResource LvdaoCardBrush}" CornerRadius="14" Padding="12">
+                        <StackPanel>
+                            <TextBlock Text="设备" FontSize="11" Foreground="{StaticResource LvdaoTextSecondaryBrush}" />
+                            <TextBlock x:Name="SidebarDeviceText" Text="未连接" FontSize="13" Margin="0,4,0,0"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="SidebarKernelText" Text="内核身份未知" FontSize="11" Margin="0,4,0,0"
+                                       Foreground="{StaticResource LvdaoTextSecondaryBrush}"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="28,24,28,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid MouseLeftButtonDown="Chrome_MouseLeftButtonDown">
+                <StackPanel>
+                    <TextBlock x:Name="PageTitleText" Text="总览" Style="{StaticResource LvdaoPageTitleStyle}" />
+                    <TextBlock x:Name="PageSubtitleText" Text="只服务 CPH2653 的本地内核工作台"
+                               Margin="0,6,0,0" Style="{StaticResource LvdaoCaptionStyle}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="重连设备" Style="{StaticResource LvdaoGhostButtonStyle}"
+                            Click="ReconnectDevice_Click" />
+                    <Button Content="刷新" Margin="4,0,0,0" Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                            Click="RefreshCurrentPage_Click" />
+                    <Button Content="—" Margin="8,0,0,0" Width="36"
+                            Style="{StaticResource LvdaoGhostButtonStyle}"
+                            Click="MinimizeWindow_Click" />
+                    <Button Content="□" Width="36"
+                            Style="{StaticResource LvdaoGhostButtonStyle}"
+                            Click="MaximizeWindow_Click" />
+                    <Button Content="×" Width="36"
+                            Style="{StaticResource LvdaoGhostButtonStyle}"
+                            Click="CloseWindow_Click" />
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="0,20,0,12">
+                <Grid x:Name="OverviewPage">
+                    <ScrollViewer x:Name="OverviewScroll" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border Style="{StaticResource LvdaoCardStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="设备状态" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                        <TextBlock x:Name="OverviewDeviceName" Text="正在检测..." FontSize="24"
+                                                   FontWeight="SemiBold" Margin="0,12,0,0" />
+                                        <TextBlock x:Name="OverviewDeviceDetail" Text=""
+                                                   Margin="0,6,0,0" Style="{StaticResource LvdaoValueStyle}" />
+                                        <TextBlock x:Name="OverviewGateText" Text="门禁：等待检测"
+                                                   Margin="0,12,0,0" Style="{StaticResource LvdaoCaptionStyle}" />
+                                    </StackPanel>
+                                    <Border Grid.Column="1" CornerRadius="14" Padding="14,10"
+                                            Background="{StaticResource LvdaoAccentSoftBrush}"
+                                            VerticalAlignment="Top">
+                                        <TextBlock x:Name="OverviewModeText" Text="—" FontSize="13"
+                                                   Foreground="{StaticResource LvdaoAccentDeepBrush}" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <Grid Margin="0,16,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="20" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource LvdaoCardStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="真实内核身份" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                        <TextBlock Text="不依赖可能被 SUSFS 伪装的 /proc/version"
+                                                   Margin="0,4,0,12" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <ItemsControl x:Name="IdentityList">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,3">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="118" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding Label}" Style="{StaticResource LvdaoCaptionStyle}" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Value}"
+                                                                   Style="{StaticResource LvdaoValueStyle}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="2" Style="{StaticResource LvdaoCardStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Root 与模块" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                        <TextBlock Text="来自设备端实际状态"
+                                                   Margin="0,4,0,12" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <ItemsControl x:Name="RootList">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,3">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="118" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding Label}" Style="{StaticResource LvdaoCaptionStyle}" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Value}"
+                                                                   Style="{StaticResource LvdaoValueStyle}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Border Style="{StaticResource LvdaoCardStyle}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="最近产物" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                    <TextBlock Text="来自设置的产物目录"
+                                               Margin="0,4,0,10" Style="{StaticResource LvdaoCaptionStyle}" />
+                                    <DataGrid x:Name="OverviewArtifactsGrid" Height="190"
+                                              HorizontalScrollBarVisibility="Disabled"
+                                              Style="{StaticResource LvdaoDataGridStyle}">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="文件" Binding="{Binding Name}" Width="*" />
+                                            <DataGridTextColumn Header="大小" Binding="{Binding Size}" Width="90" />
+                                            <DataGridTextColumn Header="时间" Binding="{Binding Time}" Width="130" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource LvdaoCardStyle}" Margin="0,16,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="驱动与连接" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                        <TextBlock Text="检查 Android USB 驱动状态；需要时导入随包 Universal ADB 驱动"
+                                                   Margin="0,4,0,10" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <TextBlock x:Name="OverviewDriverStatusText" Text="尚未检查"
+                                                   Style="{StaticResource LvdaoValueStyle}" />
+                                        <TextBlock x:Name="OverviewDriverCountText" Text=""
+                                                   Margin="0,6,0,0" Style="{StaticResource LvdaoCaptionStyle}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="检查驱动" Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                Click="RefreshDriverStatus_Click" />
+                                        <Button Content="安装驱动" Margin="10,0,0,0"
+                                                Style="{StaticResource LvdaoPrimaryButtonStyle}"
+                                                Click="InstallDriverFromOverview_Click" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <Grid x:Name="KernelPage" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="360" />
+                    </Grid.ColumnDefinitions>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border Style="{StaticResource LvdaoCardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="功能开关" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                    <TextBlock Text="勾选后写入 config.local.sh，不直接改原 config.sh"
+                                               Margin="0,4,0,12" Style="{StaticResource LvdaoCaptionStyle}" />
+                                    <UniformGrid Columns="2">
+                                        <CheckBox x:Name="FeatBbg" Content="BBG 基带保护" Margin="0,6" Style="{StaticResource LvdaoToggleStyle}" Checked="ConfigInput_Changed" Unchecked="ConfigInput_Changed" />
+                                        <CheckBox x:Name="FeatNetfilter" Content="NETFILTER 网络扩展" Margin="0,6" Style="{StaticResource LvdaoToggleStyle}" Checked="ConfigInput_Changed" Unchecked="ConfigInput_Changed" />
+                                        <CheckBox x:Name="FeatCcm" Content="CCM BBRv3" Margin="0,6" Style="{StaticResource LvdaoToggleStyle}" Checked="ConfigInput_Changed" Unchecked="ConfigInput_Changed" />
+                                        <CheckBox x:Name="FeatUnicode" Content="Unicode 绕过修复" Margin="0,6" Style="{StaticResource LvdaoToggleStyle}" Checked="ConfigInput_Changed" Unchecked="ConfigInput_Changed" />
+                                        <CheckBox x:Name="FeatHmbird" Content="HMBIRD 风驰调度" Margin="0,6" Style="{StaticResource LvdaoToggleStyle}" Checked="ConfigInput_Changed" Unchecked="ConfigInput_Changed" />
+                                        <CheckBox x:Name="FeatDroidSpaces" Content="DroidSpaces 容器" Margin="0,6" Style="{StaticResource LvdaoToggleStyle}" Checked="ConfigInput_Changed" Unchecked="ConfigInput_Changed" />
+                                        <CheckBox x:Name="FeatSusfs" Content="SUSFS" Margin="0,6" Style="{StaticResource LvdaoToggleStyle}" Checked="ConfigInput_Changed" Unchecked="ConfigInput_Changed" />
+                                        <CheckBox x:Name="FeatRekernel" Content="Re-Kernel" Margin="0,6" Style="{StaticResource LvdaoToggleStyle}" Checked="ConfigInput_Changed" Unchecked="ConfigInput_Changed" />
+                                        <CheckBox x:Name="FeatZramLz4kd" Content="ZRAM LZ4KD" Margin="0,6" Style="{StaticResource LvdaoToggleStyle}" Checked="ConfigInput_Changed" Unchecked="ConfigInput_Changed" />
+                                        <CheckBox x:Name="FeatZramLz4k" Content="ZRAM LZ4K" Margin="0,6" Style="{StaticResource LvdaoToggleStyle}" Checked="ConfigInput_Changed" Unchecked="ConfigInput_Changed" />
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource LvdaoCardStyle}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="构建参数" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="150" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="内核后缀" VerticalAlignment="Center" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <TextBox x:Name="KernelSuffixBox" Grid.Column="1" Style="{StaticResource LvdaoTextBoxStyle}" TextChanged="ConfigInput_Changed" />
+                                        <TextBlock Grid.Row="1" Text="构建时间" Margin="0,10,0,0" VerticalAlignment="Center" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <TextBox x:Name="BuildTimeBox" Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" Style="{StaticResource LvdaoTextBoxStyle}" TextChanged="ConfigInput_Changed" />
+                                        <TextBlock Grid.Row="2" Text="构建者名" Margin="0,10,0,0" VerticalAlignment="Center" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <TextBox x:Name="BuildUserBox" Grid.Row="2" Grid.Column="1" Margin="0,10,0,0" Style="{StaticResource LvdaoTextBoxStyle}" TextChanged="ConfigInput_Changed" />
+                                        <TextBlock Grid.Row="3" Text="编译并发" Margin="0,10,0,0" VerticalAlignment="Center" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <TextBox x:Name="BuildJobsBox" Grid.Row="3" Grid.Column="1" Margin="0,10,0,0" Style="{StaticResource LvdaoTextBoxStyle}" TextChanged="ConfigInput_Changed" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource LvdaoCardStyle}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="配置预览" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                    <TextBlock Text="保存前先看 diff；原 config.sh 不会被覆盖"
+                                               Margin="0,4,0,10" Style="{StaticResource LvdaoCaptionStyle}" />
+                                    <TextBox x:Name="ConfigPreviewBox" Height="180" IsReadOnly="True"
+                                             AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                             FontFamily="Consolas" FontSize="12"
+                                             Style="{StaticResource LvdaoTextBoxStyle}" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <StackPanel Grid.Column="2">
+                        <Border Style="{StaticResource LvdaoCardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="构建控制" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                <TextBlock Text="先 dry-run，再决定是否真实编译"
+                                           Margin="0,4,0,14" Style="{StaticResource LvdaoCaptionStyle}" />
+                                <Button Content="生成配置覆盖" Style="{StaticResource LvdaoPrimaryButtonStyle}"
+                                        Click="SaveConfigOverlay_Click" />
+                                <Button Content="dry-run 预演" Margin="0,10,0,0"
+                                        Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                        Click="DryRunBuild_Click" />
+                                <Button Content="开始编译" Margin="0,10,0,0"
+                                        Style="{StaticResource LvdaoPrimaryButtonStyle}"
+                                        Click="StartBuild_Click" />
+                                <Button Content="停止" Margin="0,10,0,0"
+                                        Style="{StaticResource LvdaoDangerButtonStyle}"
+                                        Click="StopBuild_Click" />
+                                <TextBlock x:Name="BuildStatusText" Text="空闲" Margin="0,14,0,0"
+                                           Style="{StaticResource LvdaoCaptionStyle}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource LvdaoCardStyle}" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Text="产物" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                <ListBox x:Name="ArtifactList" Margin="0,10,0,0" Height="220"
+                                         Background="Transparent" BorderThickness="0"
+                                         MouseDoubleClick="ArtifactList_MouseDoubleClick">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,3">
+                                                <TextBlock Text="{Binding Name}" FontSize="12"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock FontSize="11" Margin="0,2,0,0"
+                                                           Foreground="{StaticResource LvdaoTextSecondaryBrush}">
+                                                    <Run Text="{Binding Size}" />
+                                                    <Run Text=" · " />
+                                                    <Run Text="{Binding Time}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <Button Content="打开产物目录" Margin="0,8,0,0"
+                                        Style="{StaticResource LvdaoGhostButtonStyle}"
+                                        HorizontalAlignment="Left"
+                                        Click="OpenOutputFolder_Click" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <Grid x:Name="FlashPage" Visibility="Collapsed">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border Style="{StaticResource LvdaoCardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="刷入与救砖" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                    <TextBlock Text="刷入前自动备份 boot；门禁不通过时禁止写入"
+                                               Margin="0,4,0,12" Style="{StaticResource LvdaoCaptionStyle}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="16" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="选择 boot 镜像" Style="{StaticResource LvdaoCaptionStyle}" />
+                                            <TextBox x:Name="FlashImageBox" Margin="0,6,0,0"
+                                                     Style="{StaticResource LvdaoTextBoxStyle}" />
+                                            <Button Content="浏览..." Margin="0,8,0,0" HorizontalAlignment="Left"
+                                                    Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                    Click="BrowseFlashImage_Click" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="当前门禁" Style="{StaticResource LvdaoCaptionStyle}" />
+                                            <TextBlock x:Name="FlashGateText" Text="等待检测" Margin="0,8,0,0"
+                                                       Style="{StaticResource LvdaoValueStyle}" />
+                                            <Button Content="备份当前 boot" Margin="0,10,0,0" HorizontalAlignment="Left"
+                                                    Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                    Click="BackupBoot_Click" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                                        <Button Content="刷入 boot" Style="{StaticResource LvdaoDangerButtonStyle}"
+                                                Click="FlashBoot_Click" />
+                                        <Button Content="刷后自检" Margin="10,0,0,0"
+                                                Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                Click="VerifyDevice_Click" />
+                                        <Button Content="救砖：刷回原厂 boot" Margin="10,0,0,0"
+                                                Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                Click="RescueBoot_Click" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource LvdaoCardStyle}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="刷前体检" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                    <TextBlock Text="借鉴 OPxFlasher：先确认包没坏、机型对、不会降级爆熔丝，再决定刷不刷"
+                                               Margin="0,4,0,12" Style="{StaticResource LvdaoCaptionStyle}" />
+                                    <StackPanel>
+                                        <TextBlock Text="ROM 包或目录" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <TextBox x:Name="RomInspectBox" Margin="0,6,0,0"
+                                                 Style="{StaticResource LvdaoTextBoxStyle}" />
+                                        <WrapPanel Margin="0,8,0,0">
+                                            <Button Content="选择 ROM" Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                    Click="BrowseRomInspect_Click" />
+                                            <Button Content="体检" Margin="8,0,0,0"
+                                                    Style="{StaticResource LvdaoPrimaryButtonStyle}"
+                                                    Click="InspectRom_Click" />
+                                            <Button Content="深度校验哈希" Margin="8,0,0,0"
+                                                    Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                    Click="DeepVerifyRom_Click" />
+                                            <Button Content="反回滚校验" Margin="8,0,0,0"
+                                                    Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                    Click="CheckAntiRollback_Click" />
+                                        </WrapPanel>
+                                        <TextBlock x:Name="RomVerdictText" Text="还没有体检" Margin="0,10,0,0"
+                                                   Style="{StaticResource LvdaoValueStyle}" />
+                                        <TextBox x:Name="RomFindingsBox" Height="150" Margin="0,8,0,0"
+                                                 IsReadOnly="True" AcceptsReturn="True"
+                                                 VerticalScrollBarVisibility="Auto"
+                                                 FontFamily="Consolas" FontSize="12"
+                                                 Style="{StaticResource LvdaoTextBoxStyle}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource LvdaoCardStyle}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="可逆精简" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                    <TextBlock Text="只对当前用户移除，系统分区不动；随时能恢复"
+                                               Margin="0,4,0,10" Style="{StaticResource LvdaoCaptionStyle}" />
+                                    <ListBox x:Name="DebloatList" Height="230" Margin="0,0,0,6"
+                                             Background="Transparent" BorderThickness="0"
+                                             ScrollViewer.VerticalScrollBarVisibility="Visible"
+                                             SelectionMode="Extended">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="0,3">
+                                                    <TextBlock Text="{Binding Package}" FontSize="12" />
+                                                    <TextBlock FontSize="11" Margin="0,2,0,0"
+                                                               Foreground="{StaticResource LvdaoTextSecondaryBrush}">
+                                                        <Run Text="{Binding Group}" />
+                                                        <Run Text=" · " />
+                                                        <Run Text="{Binding Note}" />
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <TextBlock x:Name="DebloatCountText" Text="可多选；滚轮或拖动右侧滚动条"
+                                               Margin="0,0,0,6"
+                                               Style="{StaticResource LvdaoCaptionStyle}" />
+                                    <WrapPanel Margin="0,8,0,0">
+                                        <Button Content="扫描清单" Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                Click="LoadDebloatList_Click" />
+                                        <Button Content="移除所选" Margin="8,0,0,0"
+                                                Style="{StaticResource LvdaoDangerButtonStyle}"
+                                                Click="RemoveDebloat_Click" />
+                                        <Button Content="恢复全部" Margin="8,0,0,0"
+                                                Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                Click="RestoreDebloat_Click" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource LvdaoCardStyle}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="救援引导" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                    <TextBlock Text="判断手机现在在哪一层（系统 / recovery / fastboot / 9008），再给下一步"
+                                               Margin="0,4,0,10" Style="{StaticResource LvdaoCaptionStyle}" />
+                                    <WrapPanel>
+                                        <Button Content="判断当前状态" Style="{StaticResource LvdaoPrimaryButtonStyle}"
+                                                Click="AssessRescue_Click" />
+                                        <Button Content="抓开机日志" Margin="8,0,0,0"
+                                                Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                Click="CaptureBootLogs_Click" />
+                                        <Button Content="分析日志" Margin="8,0,0,0"
+                                                Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                Click="AnalyzeBootLogs_Click" />
+                                    </WrapPanel>
+                                    <TextBox x:Name="RescueBox" Height="170" Margin="0,10,0,0"
+                                             IsReadOnly="True" AcceptsReturn="True"
+                                             VerticalScrollBarVisibility="Auto"
+                                             FontFamily="Consolas" FontSize="12"
+                                             Style="{StaticResource LvdaoTextBoxStyle}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource LvdaoCardStyle}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="操作日志" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                    <TextBox x:Name="FlashLogBox" Height="300" Margin="0,10,0,0" IsReadOnly="True"
+                                             AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                             FontFamily="Consolas" FontSize="12"
+                                             Style="{StaticResource LvdaoTextBoxStyle}" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <Grid x:Name="ToolkitPage" Visibility="Collapsed">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border Style="{StaticResource LvdaoCardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="精选工具" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                    <TextBlock Text="从开源项目里挑出可直接用的方法，已经接进本地流程，点一下就跑"
+                                               Margin="0,4,0,12" Style="{StaticResource LvdaoCaptionStyle}" />
+                                    <ItemsControl x:Name="ToolkitList">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Width="236" MinHeight="150" Margin="0,0,12,12" Padding="14"
+                                                        CornerRadius="14"
+                                                        Background="{StaticResource LvdaoCodeBrush}"
+                                                        BorderBrush="{StaticResource LvdaoCardBorderBrush}"
+                                                        BorderThickness="1"
+                                                        Cursor="Hand"
+                                                        ToolTip="{Binding SourceName}"
+                                                        MouseLeftButtonUp="ToolkitCard_MouseLeftButtonUp">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                                                                   TextWrapping="Wrap" />
+                                                        <TextBlock Text="{Binding Category}" Margin="0,4,0,0"
+                                                                   FontSize="11"
+                                                                   Foreground="{StaticResource LvdaoAccentDeepBrush}" />
+                                                        <TextBlock Text="{Binding Description}" Margin="0,8,0,0"
+                                                                   FontSize="12" TextWrapping="Wrap"
+                                                                   Foreground="{StaticResource LvdaoTextBrush}" />
+                                                        <TextBlock Text="{Binding SourceName}" Margin="0,8,0,0"
+                                                                   FontSize="11" TextWrapping="Wrap"
+                                                                   Foreground="{StaticResource LvdaoTextSecondaryBrush}" />
+                                                        <TextBlock Text="{Binding ActionLabel}" Margin="0,6,0,0"
+                                                                   FontSize="11" FontWeight="SemiBold"
+                                                                   Foreground="{StaticResource LvdaoPinkDeepBrush}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <Grid x:Name="ProjectsPage" Visibility="Collapsed">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border Style="{StaticResource LvdaoCardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="精选项目" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                    <TextBlock Text="已逐个核验仓库可访问；点卡片打开对应页面或本地功能"
+                                               Margin="0,4,0,12" Style="{StaticResource LvdaoCaptionStyle}" />
+                                    <Grid Margin="0,0,0,12">
+                                        <TextBox x:Name="ProjectSearchBox"
+                                                 Style="{StaticResource LvdaoTextBoxStyle}"
+                                                 TextChanged="ProjectSearchBox_TextChanged" />
+                                        <TextBlock x:Name="ProjectSearchHint" Text="搜索项目名、分类或用途…"
+                                                   Margin="12,0,0,0" VerticalAlignment="Center"
+                                                   IsHitTestVisible="False"
+                                                   Foreground="{StaticResource LvdaoTextSecondaryBrush}" />
+                                    </Grid>
+                                    <ItemsControl x:Name="ProjectList">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Width="236" MinHeight="176" Margin="0,0,12,12" Padding="14"
+                                                        CornerRadius="14"
+                                                        Background="{StaticResource LvdaoCodeBrush}"
+                                                        BorderBrush="{StaticResource LvdaoCardBorderBrush}"
+                                                        BorderThickness="1"
+                                                        Cursor="Hand"
+                                                        ToolTip="{Binding Url}"
+                                                        MouseLeftButtonUp="ProjectCard_MouseLeftButtonUp">
+                                                    <StackPanel>
+                                                        <Grid>
+                                                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                                                                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                                                       MaxHeight="40" />
+                                                            <TextBlock Text="{Binding Risk}" HorizontalAlignment="Right"
+                                                                   FontSize="10" Padding="6,1"
+                                                                   Foreground="{StaticResource LvdaoAccentDeepBrush}"
+                                                                   Background="{StaticResource LvdaoAccentSoftBrush}" />
+                                                        </Grid>
+                                                        <TextBlock Text="{Binding Category}" Margin="0,4,0,0"
+                                                                   FontSize="11"
+                                                                   Foreground="{StaticResource LvdaoAccentDeepBrush}" />
+                                                        <TextBlock Text="{Binding Description}" Margin="0,8,0,0"
+                                                                   FontSize="12" TextWrapping="Wrap"
+                                                                   Foreground="{StaticResource LvdaoTextBrush}" />
+                                                        <TextBlock Text="{Binding Why}" Margin="0,8,0,0"
+                                                                   FontSize="11" TextWrapping="Wrap"
+                                                                   Foreground="{StaticResource LvdaoTextSecondaryBrush}" />
+                                                        <TextBlock Text="{Binding License}" Margin="0,8,0,0"
+                                                                   FontSize="11"
+                                                                   Foreground="{StaticResource LvdaoAccentDeepBrush}" />
+                                                        <TextBlock Text="{Binding ActionLabel}" Margin="0,6,0,0"
+                                                                   FontSize="11" FontWeight="SemiBold"
+                                                                   Foreground="{StaticResource LvdaoPinkDeepBrush}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <Grid x:Name="DocsPage" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="300" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource LvdaoCardStyle}">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top">
+                                <TextBox x:Name="DocSearchBox"
+                                         Style="{StaticResource LvdaoTextBoxStyle}"
+                                         TextChanged="DocSearchBox_TextChanged" />
+                                <TextBlock x:Name="DocSearchHint" Text="搜索本地文档…"
+                                           Margin="12,0,0,0" VerticalAlignment="Center"
+                                           IsHitTestVisible="False"
+                                           Foreground="{StaticResource LvdaoTextSecondaryBrush}" />
+                            </Grid>
+                            <Button Content="选择文档目录" DockPanel.Dock="Top" Margin="0,10,0,0"
+                                    Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                    Click="ChooseDocsDirectory_Click" />
+                            <TextBlock x:Name="DocsEmptyHint" DockPanel.Dock="Top" Margin="0,10,0,0"
+                                       Text="还没有选择文档目录。文档不会随程序分发，只索引你自己选的本地 Markdown。"
+                                       TextWrapping="Wrap" FontSize="12"
+                                       Foreground="{StaticResource LvdaoTextSecondaryBrush}" />
+                            <ListBox x:Name="DocList" Margin="0,12,0,0"
+                                     Background="Transparent" BorderThickness="0"
+                                     SelectionChanged="DocList_SelectionChanged">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,4">
+                                            <TextBlock Text="{Binding Title}" FontSize="13"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Relative}" FontSize="11" Margin="0,2,0,0"
+                                                       Foreground="{StaticResource LvdaoTextSecondaryBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource LvdaoCardStyle}">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+                                <TextBlock x:Name="DocTitleText" Text="选择一篇文档"
+                                           Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                <Button Content="用默认程序打开" HorizontalAlignment="Right"
+                                        Style="{StaticResource LvdaoGhostButtonStyle}"
+                                        Click="OpenDocExternal_Click" />
+                            </Grid>
+                            <RichTextBox x:Name="DocViewer" IsReadOnly="True" BorderThickness="0"
+                                         Background="Transparent" FontSize="13"
+                                         VerticalScrollBarVisibility="Auto" />
+                        </DockPanel>
+                    </Border>
+                </Grid>
+
+                <Grid x:Name="SettingsPage" Visibility="Collapsed">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border Style="{StaticResource LvdaoCardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="本地路径" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                    <TextBlock Text="这些路径只保存在本机 settings.json"
+                                               Margin="0,4,0,12" Style="{StaticResource LvdaoCaptionStyle}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="170" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="工程根目录" VerticalAlignment="Center" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <TextBox x:Name="ProjectRootBox" Grid.Column="1" Style="{StaticResource LvdaoTextBoxStyle}" />
+                                        <TextBlock Grid.Row="1" Text="构建脚本目录" Margin="0,10,0,0" VerticalAlignment="Center" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <TextBox x:Name="BuildDirBox" Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" Style="{StaticResource LvdaoTextBoxStyle}" />
+                                        <TextBlock Grid.Row="2" Text="产物目录" Margin="0,10,0,0" VerticalAlignment="Center" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <TextBox x:Name="OutputDirBox" Grid.Row="2" Grid.Column="1" Margin="0,10,0,0" Style="{StaticResource LvdaoTextBoxStyle}" />
+                                        <TextBlock Grid.Row="3" Text="WSL 发行版" Margin="0,10,0,0" VerticalAlignment="Center" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <TextBox x:Name="WslDistroBox" Grid.Row="3" Grid.Column="1" Margin="0,10,0,0" Style="{StaticResource LvdaoTextBoxStyle}" />
+                                        <TextBlock Grid.Row="4" Text="固件目录" Margin="0,10,0,0" VerticalAlignment="Center" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <TextBox x:Name="FirmwareDirBox" Grid.Row="4" Grid.Column="1" Margin="0,10,0,0" Style="{StaticResource LvdaoTextBoxStyle}" />
+                                    </Grid>
+                                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                        <Button Content="保存设置" Style="{StaticResource LvdaoPrimaryButtonStyle}"
+                                                Click="SaveSettings_Click" />
+                                        <Button Content="重新检测环境" Margin="10,0,0,0"
+                                                Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                Click="RefreshCurrentPage_Click" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource LvdaoCardStyle}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="文档来源" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                    <TextBlock Text="只索引你选择的本地 Markdown，不联网抓取，也不随程序分发"
+                                               Margin="0,4,0,10" Style="{StaticResource LvdaoCaptionStyle}" />
+                                    <TextBlock x:Name="DocSourceText" Style="{StaticResource LvdaoValueStyle}" />
+                                    <Button Content="选择文档目录" Margin="0,12,0,0" HorizontalAlignment="Left"
+                                            Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                            Click="ChooseDocsDirectory_Click" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <Grid x:Name="DevicePage" Visibility="Collapsed">
+                    <ScrollViewer x:Name="DeviceScroll" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border Style="{StaticResource LvdaoCardStyle}">
+                                <StackPanel>
+                                    <Grid>
+                                        <StackPanel>
+                                            <TextBlock Text="设备信息" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                            <TextBlock x:Name="DeviceInfoHint" Text="连接设备后读取真实属性"
+                                                       Margin="0,4,0,0" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <Button Content="刷新信息" Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                    Click="RefreshDevice_Click" />
+                                            <Button Content="保存信息" Margin="8,0,0,0"
+                                                    Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                    Click="SaveDeviceInfo_Click" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <ListBox x:Name="DeviceInfoList" Margin="0,12,0,0" MaxHeight="330"
+                                             Background="Transparent" BorderThickness="0"
+                                             MouseDoubleClick="DeviceInfoList_MouseDoubleClick">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="110" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Label}" FontSize="13"
+                                                               Foreground="{StaticResource LvdaoTextSecondaryBrush}" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="13"
+                                                               TextWrapping="Wrap" FontWeight="SemiBold" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </StackPanel>
+                            </Border>
+
+                            <Grid Margin="0,16,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource LvdaoCardStyle}" VerticalAlignment="Top">
+                                    <StackPanel>
+                                        <TextBlock Text="快捷重启" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                        <TextBlock Text="优先走 adb；adb 不可用时自动改试 fastboot"
+                                                   Margin="0,4,0,10" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <UniformGrid Columns="2">
+                                            <Button Content="系统" Tag="system" Margin="0,0,6,8"
+                                                    Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                    Click="RebootDevice_Click" />
+                                            <Button Content="Fastboot" Tag="fastboot" Margin="6,0,0,8"
+                                                    Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                    Click="RebootDevice_Click" />
+                                            <Button Content="FastbootD" Tag="fastbootd" Margin="0,0,6,8"
+                                                    Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                    Click="RebootDevice_Click" />
+                                            <Button Content="Recovery" Tag="recovery" Margin="6,0,0,8"
+                                                    Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                    Click="RebootDevice_Click" />
+                                            <Button Content="9008 (EDL)" Tag="edl" Margin="0,0,6,8"
+                                                    Style="{StaticResource LvdaoDangerButtonStyle}"
+                                                    Click="RebootDevice_Click" />
+                                            <Button Content="刷新设备" Margin="6,0,0,8"
+                                                    Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                    Click="RefreshDevice_Click" />
+                                        </UniformGrid>
+                                        <TextBlock x:Name="DeviceActionHint" Text="等待操作"
+                                                   Margin="0,6,0,0" Style="{StaticResource LvdaoCaptionStyle}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="2" Style="{StaticResource LvdaoCardStyle}" VerticalAlignment="Top">
+                                    <StackPanel>
+                                        <TextBlock Text="更多重启指令" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                        <TextBlock Text="选中后点执行；自定义命令按 adb shell 执行"
+                                                   Margin="0,4,0,10" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <ComboBox x:Name="RebootCommandBox" Height="36" SelectedIndex="0">
+                                            <ComboBoxItem Content="重启到 Sideload" Tag="reboot sideload" />
+                                            <ComboBoxItem Content="重启到 FastbootD" Tag="reboot fastboot" />
+                                            <ComboBoxItem Content="重启到 Recovery" Tag="reboot recovery" />
+                                            <ComboBoxItem Content="重启到 Bootloader" Tag="reboot bootloader" />
+                                            <ComboBoxItem Content="关机" Tag="shell reboot -p" />
+                                            <ComboBoxItem Content="重启到系统" Tag="reboot" />
+                                        </ComboBox>
+                                        <Button Content="执行选中指令" Margin="0,10,0,0"
+                                                Style="{StaticResource LvdaoPrimaryButtonStyle}"
+                                                Click="RunRebootCommand_Click" />
+                                        <TextBox x:Name="CustomRebootBox" Margin="0,12,0,0"
+                                                 Style="{StaticResource LvdaoTextBoxStyle}"
+                                                 ToolTip="例如 reboot edl 或 shell reboot -p" />
+                                        <Button Content="执行自定义命令" Margin="0,8,0,0"
+                                                Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                Click="RunCustomReboot_Click" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Border Style="{StaticResource LvdaoCardStyle}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <Grid>
+                                        <StackPanel>
+                                            <TextBlock Text="工具自检" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                            <TextBlock Text="检查 adb / fastboot / WSL / 构建脚本 / 配置 / 驱动 / 设备门禁 / Root / AVB"
+                                                       Margin="0,4,0,0" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        </StackPanel>
+                                        <Button Content="开始自检" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                Style="{StaticResource LvdaoPrimaryButtonStyle}"
+                                                Click="RunToolSelfCheck_Click" />
+                                    </Grid>
+                                    <TextBlock x:Name="SelfCheckSummary" Text="尚未自检"
+                                               Margin="0,10,0,0" Style="{StaticResource LvdaoValueStyle}" />
+                                    <ListBox x:Name="SelfCheckList" Margin="0,8,0,0" MaxHeight="260"
+                                             Background="Transparent" BorderThickness="0">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,3">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="22" />
+                                                        <ColumnDefinition Width="96" />
+                                                        <ColumnDefinition Width="70" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock x:Name="Mark" Text="✓" FontWeight="Bold"
+                                                               Foreground="{StaticResource LvdaoSuccessBrush}" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding State}" FontSize="12"
+                                                               Foreground="{StaticResource LvdaoTextSecondaryBrush}" />
+                                                    <TextBlock Grid.Column="3" Text="{Binding Detail}" FontSize="12"
+                                                               TextWrapping="Wrap"
+                                                               Foreground="{StaticResource LvdaoTextSecondaryBrush}" />
+                                                </Grid>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding Passed}" Value="False">
+                                                        <Setter TargetName="Mark" Property="Text" Value="✗" />
+                                                        <Setter TargetName="Mark" Property="Foreground"
+                                                                Value="{StaticResource LvdaoDangerBrush}" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <TextBox x:Name="SelfCheckLog" Height="120" Margin="0,10,0,0"
+                                             IsReadOnly="True" AcceptsReturn="True"
+                                             VerticalScrollBarVisibility="Auto"
+                                             FontFamily="Consolas" FontSize="12"
+                                             Style="{StaticResource LvdaoTextBoxStyle}" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource LvdaoCardStyle}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="操作日志" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                    <TextBlock Text="重启与自检的原始输出" Margin="0,4,0,10"
+                                               Style="{StaticResource LvdaoCaptionStyle}" />
+                                    <TextBox x:Name="DeviceActionLog" Height="140" IsReadOnly="True"
+                                             AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                             FontFamily="Consolas" FontSize="12"
+                                             Text="还没有操作。"
+                                             Style="{StaticResource LvdaoTextBoxStyle}" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <Grid x:Name="DriverPage" Visibility="Collapsed">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border Style="{StaticResource LvdaoCardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="驱动与连接" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                    <TextBlock Text="Windows 端只做两件事：让设备用上 WinUSB/ADB 驱动，然后确认 adb 能看到它"
+                                               Margin="0,4,0,12" Style="{StaticResource LvdaoCaptionStyle}" />
+                                    <TextBlock x:Name="DriverSummaryText" Text="尚未检查"
+                                               Style="{StaticResource LvdaoValueStyle}" />
+                                    <TextBlock x:Name="DriverInfPathText" Text=""
+                                               Margin="0,8,0,0" Style="{StaticResource LvdaoCaptionStyle}" />
+                                    <WrapPanel Margin="0,14,0,0">
+                                        <Button x:Name="DriverInstallButton" Content="安装随包驱动"
+                                                Style="{StaticResource LvdaoPrimaryButtonStyle}"
+                                                Click="InstallBundledDriver_Click" />
+                                        <Button Content="选择 INF" Margin="10,0,0,0"
+                                                Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                Click="InstallChosenDriver_Click" />
+                                        <Button Content="下载官方驱动" Margin="10,0,0,0"
+                                                Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                Click="DownloadDriver_Click" />
+                                        <Button Content="重启 ADB" Margin="10,0,0,0"
+                                                Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                Click="RestartAdb_Click" />
+                                        <Button Content="重新检查" Margin="10,0,0,0"
+                                                Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                Click="RefreshDriverStatus_Click" />
+                                        <Button Content="导出本机驱动" Margin="10,0,0,0"
+                                                Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                Click="ExportLocalDriver_Click" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Grid Margin="0,16,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="20" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource LvdaoCardStyle}" VerticalAlignment="Top">
+                                    <StackPanel>
+                                        <TextBlock Text="检测到的 Android 设备" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                        <TextBlock Text="VID_22D9 是一加，VID_05C6 是高通，VID_18D1 是 Google"
+                                                   Margin="0,4,0,10" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <TextBlock x:Name="DriverEmptyHint"
+                                                   Text="没有检测到 Android USB 设备。插好数据线、解锁屏幕后再检查。"
+                                                   Foreground="{StaticResource LvdaoTextSecondaryBrush}"
+                                                   FontSize="12" TextWrapping="Wrap" />
+                                        <ListBox x:Name="DriverDeviceList" MaxHeight="300"
+                                                 Background="Transparent" BorderThickness="0">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Margin="0,5">
+                                                        <TextBlock Text="{Binding Description}" FontSize="13"
+                                                                   FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                        <TextBlock Text="{Binding InstanceId}" FontSize="11"
+                                                                   Margin="0,3,0,0" TextWrapping="Wrap"
+                                                                   Foreground="{StaticResource LvdaoTextSecondaryBrush}" />
+                                                        <TextBlock FontSize="11" Margin="0,3,0,0"
+                                                                   Foreground="{StaticResource LvdaoTextSecondaryBrush}">
+                                                            <Run Text="{Binding ClassName}" />
+                                                            <Run Text=" · " />
+                                                            <Run Text="{Binding DriverName}" />
+                                                            <Run Text=" · " />
+                                                            <Run Text="{Binding Status}" />
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="2" Style="{StaticResource LvdaoCardStyle}" VerticalAlignment="Top">
+                                    <StackPanel>
+                                        <TextBlock Text="已导入的驱动包" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                        <TextBlock Text="来自 pnputil /enum-drivers，只列出 android_winusb"
+                                                   Margin="0,4,0,10" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <ListBox x:Name="DriverPackageList" MaxHeight="300"
+                                                 Background="Transparent" BorderThickness="0">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding}" FontSize="12" Margin="0,3"
+                                                               TextWrapping="Wrap" />
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                        <WrapPanel Margin="0,12,0,0">
+                                            <Button Content="Google 驱动说明" Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                    Click="OpenGoogleDriverPage_Click" />
+                                            <Button Content="一加支持页" Margin="8,0,0,0"
+                                                    Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                    Click="OpenOnePlusSupport_Click" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Border Style="{StaticResource LvdaoCardStyle}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="操作日志" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                    <TextBlock Text="pnputil 的原始输出会留在这里，装失败时先看它"
+                                               Margin="0,4,0,10" Style="{StaticResource LvdaoCaptionStyle}" />
+                                    <TextBox x:Name="DriverLogBox" Height="180" IsReadOnly="True"
+                                             AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                             FontFamily="Consolas" FontSize="12"
+                                             Text="还没有操作。"
+                                             Style="{StaticResource LvdaoTextBoxStyle}" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <Grid x:Name="VisualFlashPage" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid>
+                        <TextBlock x:Name="VisualFlashGateText" Text="正在检测刷写环境…"
+                                   Style="{StaticResource LvdaoCaptionStyle}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="刷新设备状态" Style="{StaticResource LvdaoGhostButtonStyle}"
+                                    Click="RefreshVisualFlash_Click" />
+                        </StackPanel>
+                    </Grid>
+                    <TabControl x:Name="VisualFlashTabs" Grid.Row="1" Margin="0,10,0,0"
+                                Background="Transparent" BorderThickness="0">
+                        <TabItem Header="分区工具">
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="360" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource LvdaoCardStyle}">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Top">
+                                            <TextBlock Text="设备分区表" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                            <TextBlock Text="通过 su 读取 /dev/block/by-name；备份走 adb 二进制流，不经过文本编码"
+                                                       Margin="0,4,0,10" Style="{StaticResource LvdaoCaptionStyle}" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Content="读取分区表" Style="{StaticResource LvdaoPrimaryButtonStyle}"
+                                                        Click="LoadPartitionTable_Click" />
+                                                <Button Content="备份选中" Margin="8,0,0,0"
+                                                        Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                        Click="BackupSelectedPartition_Click" />
+                                                <Button Content="刷入镜像" Margin="8,0,0,0"
+                                                        Style="{StaticResource LvdaoDangerButtonStyle}"
+                                                        Click="FlashSelectedPartition_Click" />
+                                    <Button Content="校验镜像" Margin="8,0,0,0"
+                                                        Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                        Click="HashImage_Click" />
+                                    <Button Content="解析 boot" Margin="8,0,0,0"
+                                            Style="{StaticResource LvdaoGhostButtonStyle}"
+                                            Click="AnalyzeBootImage_Click" />
+                                    <Button Content="选择镜像" Margin="8,0,0,0"
+                                            Style="{StaticResource LvdaoGhostButtonStyle}"
+                                            Click="BrowsePartitionImage_Click" />
+                                            </StackPanel>
+                                            <TextBlock x:Name="PartitionInfoText" Text="尚未读取分区表"
+                                                       Margin="0,10,0,8" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        </StackPanel>
+                                        <DataGrid x:Name="PartitionGrid" Margin="0,4,0,0"
+                                                  Style="{StaticResource LvdaoDataGridStyle}"
+                                                  IsReadOnly="True" SelectionMode="Single">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="分区" Binding="{Binding Name}" Width="150" />
+                                                <DataGridTextColumn Header="块设备" Binding="{Binding BlockPath}" Width="*" />
+                                                <DataGridTextColumn Header="大小" Binding="{Binding SizeText}" Width="90" />
+                                                <DataGridTextColumn Header="角色" Binding="{Binding Role}" Width="150" IsReadOnly="True" />
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </DockPanel>
+                                </Border>
+                                <Border Grid.Column="2" Style="{StaticResource LvdaoCardStyle}">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Top">
+                                            <TextBlock Text="分区操作日志" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                            <TextBlock Text="只写入你明确选中的分区" Margin="0,4,0,10"
+                                                       Style="{StaticResource LvdaoCaptionStyle}" />
+                                        </StackPanel>
+                                        <TextBox x:Name="PartitionLogBox" IsReadOnly="True"
+                                                 AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                                 FontFamily="Consolas" FontSize="12"
+                                                 Style="{StaticResource LvdaoTextBoxStyle}" />
+                                    </DockPanel>
+                                </Border>
+                            </Grid>
+                        </TabItem>
+                        <TabItem Header="欧加线刷">
+                            <Grid Margin="0,12,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="1.4*" />
+                                    <RowDefinition Height="0.9*" />
+                                </Grid.RowDefinitions>
+                                <Border Style="{StaticResource LvdaoCardStyle}">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="16" />
+                                                <ColumnDefinition Width="330" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="固件来源" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                                <TextBlock Text="支持 OFP、OTA ZIP、payload.bin、已解包散包目录"
+                                                           Margin="0,4,0,8" Style="{StaticResource LvdaoCaptionStyle}" />
+                                                <Grid Margin="0,0,0,8">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="本地固件库" VerticalAlignment="Center"
+                                                               Style="{StaticResource LvdaoCaptionStyle}" />
+                                                    <ComboBox x:Name="LocalFirmwareBox" Grid.Column="1" Margin="10,0,0,0"
+                                                              SelectionChanged="LocalFirmwareBox_SelectionChanged">
+                                                        <ComboBoxItem Content="扫描中…" IsEnabled="False" />
+                                                    </ComboBox>
+                                                    <Button Grid.Column="2" Content="重新扫描" Margin="8,0,0,0"
+                                                            Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                            Click="RescanLocalFirmware_Click" />
+                                                </Grid>
+                                                <TextBox x:Name="FlashSourceBox" Style="{StaticResource LvdaoTextBoxStyle}" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                                    <Button Content="选择文件" Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                            Click="BrowseFlashSource_Click" />
+                                                    <Button Content="选择目录" Margin="8,0,0,0"
+                                                            Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                            Click="BrowseFlashFolder_Click" />
+                                                    <Button Content="识别并解包" Margin="8,0,0,0"
+                                                            Style="{StaticResource LvdaoPrimaryButtonStyle}"
+                                                            Click="PrepareFlashSource_Click" />
+                                                    <Button x:Name="CancelPrepareButton" Content="停止" Margin="8,0,0,0"
+                                                            IsEnabled="False"
+                                                            Style="{StaticResource LvdaoDangerButtonStyle}"
+                                                            Click="CancelPrepare_Click" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="解包目录" Style="{StaticResource LvdaoCaptionStyle}" />
+                                                <TextBox x:Name="FlashWorkDirBox" Margin="0,6,0,0"
+                                                         Style="{StaticResource LvdaoTextBoxStyle}" />
+                                                <Grid Margin="0,8,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="8" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Button Content="选择输出目录" Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                            Click="BrowseFlashWorkDir_Click" />
+                                                    <Button Grid.Column="2" Content="打开目录"
+                                                            Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                            Click="OpenFlashWorkDir_Click" />
+                                                </Grid>
+                                                <Grid Margin="0,8,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="目标槽位" VerticalAlignment="Center"
+                                                               Style="{StaticResource LvdaoCaptionStyle}" />
+                                                    <ComboBox x:Name="FlashSlotBox" Grid.Column="1" Margin="10,0,0,0"
+                                                              SelectedIndex="0">
+                                                        <ComboBoxItem Content="自动 / 当前槽" Tag="auto" />
+                                                        <ComboBoxItem Content="A 槽" Tag="a" />
+                                                        <ComboBoxItem Content="B 槽" Tag="b" />
+                                                        <ComboBoxItem Content="非逻辑分区双槽" Tag="both" />
+                                                    </ComboBox>
+                                                </Grid>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid Margin="0,12,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Orientation="Horizontal">
+                                                <CheckBox x:Name="FlashDryRunBox" Content="只生成命令，不实际刷写"
+                                                          IsChecked="True" VerticalAlignment="Center"
+                                                          Style="{StaticResource LvdaoToggleStyle}" />
+                                                <CheckBox x:Name="FlashAutoRebootBox" Content="完成后重启到系统" Margin="20,0,0,0"
+                                                          VerticalAlignment="Center"
+                                                          Style="{StaticResource LvdaoToggleStyle}" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                <Button Content="生成刷写计划" Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                        Click="BuildFlashPlan_Click" />
+                                                <Button Content="开始线刷" Margin="8,0,0,0"
+                                                        Style="{StaticResource LvdaoDangerButtonStyle}"
+                                                        Click="StartVisualFlash_Click" />
+                                                <Button Content="停止" Margin="8,0,0,0"
+                                                        Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                        Click="StopVisualFlash_Click" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Row="1" Style="{StaticResource LvdaoCardStyle}" Margin="0,12,0,0">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+                                            <TextBlock Text="刷写计划" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                            <TextBlock x:Name="FlashPlanSummaryText" Text="尚未生成计划" Margin="12,2,0,0"
+                                                       Style="{StaticResource LvdaoCaptionStyle}" />
+                                            <Button Content="全选" Margin="24,0,0,0"
+                                                    Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                    Click="SelectAllFlashPlan_Click" />
+                                            <Button Content="全不选" Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                    Click="SelectNoFlashPlan_Click" />
+                                        </StackPanel>
+                                        <DataGrid x:Name="FlashPlanGrid" Margin="0,10,0,0"
+                                                  Style="{StaticResource LvdaoDataGridStyle}"
+                                                  SelectionMode="Single">
+                                            <DataGrid.Columns>
+                                                <DataGridCheckBoxColumn Header="刷写" Binding="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="56" />
+                                                <DataGridTextColumn Header="分区" Binding="{Binding Partition}" Width="130" IsReadOnly="True" />
+                                                <DataGridTextColumn Header="目标" Binding="{Binding Target}" Width="140" IsReadOnly="True" />
+                                                <DataGridTextColumn Header="镜像" Binding="{Binding FileName}" Width="*" IsReadOnly="True" />
+                                                <DataGridTextColumn Header="大小" Binding="{Binding SizeText}" Width="86" IsReadOnly="True" />
+                                                <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="110" IsReadOnly="True" />
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </DockPanel>
+                                </Border>
+                                <Border Grid.Row="2" Style="{StaticResource LvdaoCardStyle}" Margin="0,12,0,0">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Top" Text="线刷日志" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                        <TextBox x:Name="VisualFlashLogBox" Margin="0,8,0,0" IsReadOnly="True"
+                                                 AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                                 FontFamily="Consolas" FontSize="12"
+                                                 Style="{StaticResource LvdaoTextBoxStyle}" />
+                                    </DockPanel>
+                                </Border>
+                            </Grid>
+                        </TabItem>
+                        <TabItem Header="设备工具">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="20" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Style="{StaticResource LvdaoCardStyle}">
+                                            <StackPanel>
+                                                <TextBlock Text="Fastboot 与设备" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                                <TextBlock Text="只读查询优先；重启按钮需要二次确认" Margin="0,4,0,12"
+                                                           Style="{StaticResource LvdaoCaptionStyle}" />
+                                                <WrapPanel>
+                                                    <Button Content="截屏预览" Margin="0,0,8,8"
+                                                            Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                            Click="CaptureScreenshot_Click" />
+                                                    <Button Content="fastboot 变量" Margin="0,0,8,8"
+                                                            Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                            Click="FastbootVars_Click" />
+                                                    <Button Content="模块列表" Margin="0,0,8,8"
+                                                            Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                            Click="LoadModules_Click" />
+                                                    <Button Content="启动 scrcpy" Margin="0,0,8,8"
+                                                            Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                            Click="LaunchScrcpy_Click" />
+                                                    <Button Content="重启到 FastbootD" Margin="0,0,8,8"
+                                                            Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                            Click="RebootFastbootd_Click" />
+                                                    <Button Content="重启到 Bootloader" Margin="0,0,8,8"
+                                                            Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                            Click="RebootBootloader_Click" />
+                                                    <Button Content="重启系统" Margin="0,0,8,8"
+                                                            Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                            Click="RebootSystem_Click" />
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Grid.Column="2" Style="{StaticResource LvdaoCardStyle}">
+                                            <StackPanel>
+                                                <TextBlock Text="Super 分段合并" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                                <TextBlock Text="把 OFP 解出的 super.1 / super.2… 合并为 super.img"
+                                                           Margin="0,4,0,10" Style="{StaticResource LvdaoCaptionStyle}" />
+                                                <TextBox x:Name="SuperMergeDirBox" Style="{StaticResource LvdaoTextBoxStyle}" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                                    <Button Content="选择目录" Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                            Click="BrowseSuperMergeDir_Click" />
+                                                    <Button Content="开始合并" Margin="8,0,0,0"
+                                                            Style="{StaticResource LvdaoPrimaryButtonStyle}"
+                                                            Click="MergeSuper_Click" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                    <Grid Margin="0,20,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="20" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Style="{StaticResource LvdaoCardStyle}" VerticalAlignment="Top">
+                                            <DockPanel>
+                                                <StackPanel DockPanel.Dock="Top">
+                                                    <TextBlock Text="模块管理" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                                    <TextBlock Text="读取 /data/adb/modules；启停靠 disable 标志，删除需二次确认"
+                                                               Margin="0,4,0,10" Style="{StaticResource LvdaoCaptionStyle}" />
+                                                    <WrapPanel Margin="0,0,0,8">
+                                                        <Button Content="刷新模块" Margin="0,0,10,0" Style="{StaticResource LvdaoPrimaryButtonStyle}"
+                                                                Click="LoadModuleList_Click" />
+                                                        <Button Content="启用" Margin="0,0,10,0"
+                                                                Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                                Click="EnableModule_Click" />
+                                                        <Button Content="禁用" Margin="0,0,10,0"
+                                                                Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                                Click="DisableModule_Click" />
+                                                        <Button Content="删除模块" Margin="0,0,10,0"
+                                                                Style="{StaticResource LvdaoDangerButtonStyle}"
+                                                                Click="DeleteModule_Click" />
+                                                    </WrapPanel>
+                                                </StackPanel>
+                                                <Grid Margin="0,4,0,0">
+                                                <TextBlock x:Name="ModuleEmptyHint"
+                                                           Text="还没有读取模块，点上面的“刷新模块”。"
+                                                           Margin="4,10,0,0"
+                                                           Foreground="{StaticResource LvdaoTextSecondaryBrush}"
+                                                           FontSize="12" />
+                                                <ListBox x:Name="ModuleList" MaxHeight="240" Visibility="Collapsed"
+                                                         Background="Transparent" BorderThickness="0">
+                                                    <ListBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Grid Margin="0,3">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="*" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <StackPanel>
+                                                                    <TextBlock Text="{Binding Name}" FontSize="12"
+                                                                               TextTrimming="CharacterEllipsis" />
+                                                                    <TextBlock FontSize="11" Margin="0,2,0,0"
+                                                                               Foreground="{StaticResource LvdaoTextSecondaryBrush}">
+                                                                        <Run Text="{Binding Id}" />
+                                                                        <Run Text=" · " />
+                                                                        <Run Text="{Binding Version}" />
+                                                                    </TextBlock>
+                                                                </StackPanel>
+                                                                <TextBlock Grid.Column="1" Text="{Binding Status}"
+                                                                           FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0"
+                                                                           Foreground="{Binding StatusBrush}" />
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ListBox.ItemTemplate>
+                                                </ListBox>
+                                                </Grid>
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Grid.Column="2" Style="{StaticResource LvdaoCardStyle}" VerticalAlignment="Top">
+                                            <DockPanel>
+                                                <StackPanel DockPanel.Dock="Top">
+                                                    <TextBlock Text="安装与诊断" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                                    <TextBlock Text="APK 安装、卸载、logcat 抓取与完整性自检"
+                                                               Margin="0,4,0,10" Style="{StaticResource LvdaoCaptionStyle}" />
+                                                    <WrapPanel>
+                                                    <Button Content="安装 APK" Margin="0,0,14,14" Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                                Click="InstallApk_Click" />
+                                                    <Button Content="分卷安装" Margin="0,0,14,14"
+                                                                Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                                Click="InstallSplitApk_Click" />
+                                                    <Button Content="卸载应用" Margin="0,0,14,14"
+                                                                Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                                Click="UninstallApk_Click" />
+                                                    <Button Content="抓取 logcat" Margin="0,0,14,14"
+                                                                Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                                Click="CaptureLogcat_Click" />
+                                                    <Button Content="完整性自检" Margin="0,0,14,14"
+                                                                Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                                Click="IntegrityCheck_Click" />
+                                                    <Button Content="启动 Shizuku" Margin="0,0,14,14"
+                                                                Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                                Click="LaunchShizuku_Click" />
+                                                    <Button Content="查看内核身份" Margin="0,0,14,14"
+                                                                Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                                Click="ShowKernelIdentity_Click" />
+                                                    </WrapPanel>
+                                                    <Grid Margin="0,10,0,8">
+                                                        <TextBox x:Name="ApkPackageBox"
+                                                                 Style="{StaticResource LvdaoTextBoxStyle}"
+                                                                 ToolTip="要卸载的包名，例如 com.example.app" />
+                                                        <TextBlock Text="卸载目标包名（留空则列出第三方应用）"
+                                                                   Margin="12,0,0,0" VerticalAlignment="Center"
+                                                                   IsHitTestVisible="False"
+                                                                   Foreground="{StaticResource LvdaoTextSecondaryBrush}" />
+                                                    </Grid>
+                                                </StackPanel>
+                                                <TextBox x:Name="ToolOutputBox" IsReadOnly="True" Height="96"
+                                                         AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                                         FontFamily="Consolas" FontSize="12"
+                                                         Text="工具输出会显示在这里。"
+                                                         Style="{StaticResource LvdaoTextBoxStyle}" />
+                                            </DockPanel>
+                                        </Border>
+                                    </Grid>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
+                    </TabControl>
+                </Grid>
+
+                <Grid x:Name="FilesPage" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="380" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource LvdaoCardStyle}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top">
+                                <TextBlock Text="ADB 文件传输" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                <TextBlock Text="直接调用本机 adb，不依赖旧版窗口；双击文件夹进入" Margin="0,4,0,12"
+                                           Style="{StaticResource LvdaoCaptionStyle}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="设备路径" VerticalAlignment="Center"
+                                               Style="{StaticResource LvdaoCaptionStyle}" />
+                                    <TextBox x:Name="DevicePathBox" Grid.Column="1" Text="/sdcard/"
+                                             Style="{StaticResource LvdaoTextBoxStyle}" />
+                                    <TextBlock Grid.Row="1" Text="本地路径" Margin="0,10,0,0" VerticalAlignment="Center"
+                                               Style="{StaticResource LvdaoCaptionStyle}" />
+                                    <TextBox x:Name="LocalFilePathBox" Grid.Row="1" Grid.Column="1" Margin="0,10,0,0"
+                                             Style="{StaticResource LvdaoTextBoxStyle}" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <Button Content="列出目录" Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                            Click="ListDeviceDir_Click" />
+                                    <Button Content="拉取到本地" Margin="8,0,0,0"
+                                            Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                            Click="PullDeviceFile_Click" />
+                                    <Button Content="推送到设备" Margin="8,0,0,0"
+                                            Style="{StaticResource LvdaoPrimaryButtonStyle}"
+                                            Click="PushDeviceFile_Click" />
+                                </StackPanel>
+                            </StackPanel>
+                            <DataGrid x:Name="DeviceFileList" Margin="0,14,0,0"
+                                      Style="{StaticResource LvdaoDataGridStyle}"
+                                      IsReadOnly="True" SelectionMode="Single"
+                                      MouseDoubleClick="DeviceFileList_MouseDoubleClick">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="名称" Binding="{Binding Name}" Width="*" />
+                                    <DataGridTextColumn Header="类型" Binding="{Binding Kind}" Width="70" />
+                                    <DataGridTextColumn Header="大小" Binding="{Binding SizeText}" Width="90" />
+                                    <DataGridTextColumn Header="时间" Binding="{Binding TimeText}" Width="140" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource LvdaoCardStyle}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="传输日志" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                            <TextBox x:Name="FileTransferLogBox" Margin="0,8,0,0" IsReadOnly="True"
+                                     AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                     FontFamily="Consolas" FontSize="12"
+                                     Style="{StaticResource LvdaoTextBoxStyle}" />
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <Border Grid.Row="2" Padding="4,8,4,0" BorderBrush="{StaticResource LvdaoCardBorderBrush}"
+                    BorderThickness="0,1,0,0">
+                <Grid>
+                    <TextBlock x:Name="StatusText" Text="就绪" Style="{StaticResource LvdaoCaptionStyle}" />
+                    <TextBlock Text="本地使用 · 不自动刷机" HorizontalAlignment="Right"
+                               Style="{StaticResource LvdaoCaptionStyle}" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
