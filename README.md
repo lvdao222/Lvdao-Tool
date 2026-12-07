@@ -1,5 +1,3 @@
-**语言 / Languages：** [简体中文](README.md) · [繁體中文](docs/README.zh-TW.md) · [English](docs/README.en.md) · [日本語](docs/README.ja.md) · [हिन्दी](docs/README.hi.md) · [Tiếng Việt](docs/README.vi.md) · [한국어](docs/README.ko.md)
-
 # 滤叨工具箱（Lvdao ToolBox）
 
 <img src="VioletToolBox/logo2.ico" width="112" alt="Lvdao ToolBox Logo">

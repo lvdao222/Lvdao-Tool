@@ -10529,6 +10529,7 @@
 
                             <!-- 语言切换：图标右侧显示将要切换到的语言 -->
                             <Button x:Name="LanguageSwitchButton"
+                                    Visibility="Collapsed"
                                     Width="43"
                                     Height="24"
                                     Margin="6,0,0,0"

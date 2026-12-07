@@ -1,4 +1,4 @@
-**言語 / Languages：** [简体中文](../README.md) · [繁體中文](README.zh-TW.md) · [English](README.en.md) · [日本語](README.ja.md) · [हिन्दी](README.hi.md) · [Tiếng Việt](README.vi.md) · [한국어](README.ko.md)
+> 本仓库只维护简体中文 README（[返回首页](../README.md)）。
 
 # 紫羅蘭ツールボックス（VioletToolBox）
 
