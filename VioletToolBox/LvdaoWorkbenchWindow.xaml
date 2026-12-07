@@ -227,11 +227,11 @@
                                 <Border Style="{StaticResource LvdaoCardStyle}">
                                     <StackPanel>
                                         <TextBlock Text="开始之前" Style="{StaticResource LvdaoSectionTitleStyle}" />
-                                        <TextBlock Text="内核编译需要配合另一个项目使用：oneplus13-a17-kernel-docs"
+                                        <TextBlock Text="内核编译需要配合 oneplus13-a17-kernel-docs 的文档与补丁"
                                                    Margin="0,6,0,0" Style="{StaticResource LvdaoValueStyle}" />
                                         <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" FontSize="12"
                                                    Foreground="{StaticResource LvdaoTextSecondaryBrush}"
-                                                   Text="它提供 OnePlus 13（CPH2653 / sun）Android 17 的完整编译文档、踩坑记录、功能补丁与 config.sh。先克隆或下载那个仓库，再选择它的 release\build 目录，本页才能生成配置覆盖并调用 build.sh。" />
+                                                   Text="那个仓库只放 OnePlus 13（CPH2653 / sun）Android 17 的编译文档、踩坑记录、功能补丁和 config.sh，不是可直接 fork 就编译的完整源码树。你需要自己拉取 OnePlusOSS 内核源码、打上这些补丁、备好 toolchain，并在 release\build 下准备 build.sh 与 config.sh。本工具只负责生成配置覆盖并调用 build.sh，不替你搭源码树。" />
                                         <Button Content="打开 kernel-docs 仓库" Margin="0,12,0,0" HorizontalAlignment="Left"
                                                 Style="{StaticResource LvdaoSecondaryButtonStyle}"
                                                 Click="OpenKernelDocsRepo_Click" />
@@ -241,7 +241,7 @@
                                 <Border Style="{StaticResource LvdaoCardStyle}" Margin="0,16,0,0">
                                     <StackPanel>
                                         <TextBlock Text="选择工程目录" Style="{StaticResource LvdaoSectionTitleStyle}" />
-                                        <TextBlock Text="三个目录都指向 kernel-docs 仓库里对应的文件夹"
+                                        <TextBlock Text="指向你按文档自己搭好的工程：根目录、release\build、release\out"
                                                    Margin="0,4,0,12" Style="{StaticResource LvdaoCaptionStyle}" />
                                         <Grid>
                                             <Grid.ColumnDefinitions>

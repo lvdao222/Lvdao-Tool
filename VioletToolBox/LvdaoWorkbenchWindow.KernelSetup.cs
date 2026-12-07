@@ -33,11 +33,11 @@ public partial class LvdaoWorkbenchWindow
         KernelWslBox.Text = _settings.WslDistro;
         KernelSetupStatus.Text = IsKernelSetupReady()
             ? "目录已就绪"
-            : "尚未选择目录。先选 kernel-docs 的 release\\build。";
+            : "尚未选择目录。先按 kernel-docs 的文档搭好源码树，再选 release\\build。";
     }
 
     private void BrowseKernelRoot_Click(object sender, RoutedEventArgs e) =>
-        PickFolder(KernelRootBox, "选择 kernel-docs 工程根目录", suggestBuild: true);
+        PickFolder(KernelRootBox, "选择自己搭好的内核工程根目录", suggestBuild: true);
 
     private void BrowseKernelBuildDir_Click(object sender, RoutedEventArgs e) =>
         PickFolder(KernelBuildDirBox, "选择包含 build.sh 与 config.sh 的目录");

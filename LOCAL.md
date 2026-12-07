@@ -4,7 +4,7 @@
 
 本仓库是 [Smart-Paocai/VioletToolBox](https://github.com/Smart-Paocai/VioletToolBox) 的本地 fork，保留上游 GPL-3.0 许可，不向上游提 PR。上游 WPF 外壳仍在，新的工作台是独立窗口；旧版工具通过侧栏“打开旧版工具”进入。
 
-本仓库只含源码，不含第三方二进制；`KernelPatch/`、`LKM_Patch/`、`drivers/`、EDL 工具和发布产物请从各自上游获取（见 README）。
+源码公开仓库：<https://github.com/lvdao222/Lvdao-Tool>（只含源码，不含第三方二进制）。本目录是私人完整版，保留 `KernelPatch/`、`LKM_Patch/`、`drivers/`、EDL 工具和发布产物。
 
 ## 启动
 
@@ -48,10 +48,11 @@ Start-Process 'VioletToolBox\bin\Debug\net8.0-windows\win-x64\VioletToolBox.exe'
 
 ## 配置覆盖层
 
-首次进入 `内核工坊` 会先显示确认页：说明需要配合
-[lvdao222/oneplus13-a17-kernel-docs](https://github.com/lvdao222/oneplus13-a17-kernel-docs)
-使用，并由你自己选择工程根目录、构建脚本目录（`release\build`）和产物目录。默认路径为空，
-选好并确认后才进入勾选配置的工坊界面。确认页和 `设置` 页修改的是同一份 `settings.json`。
+首次进入 `内核工坊` 会先显示确认页：[lvdao222/oneplus13-a17-kernel-docs](https://github.com/lvdao222/oneplus13-a17-kernel-docs)
+只提供编译文档、踩坑记录、功能补丁和 `config.sh`，**不是 fork 下来就能直接编译的完整源码树**。
+需要自己拉 OnePlusOSS 内核源码、打补丁、备好 toolchain，并在 `release\build` 下准备 `build.sh` 与 `config.sh`。
+确认页由你自己选择工程根目录、构建脚本目录（`release\build`）和产物目录，默认路径为空；
+选好并确认后才进入勾选配置的工坊界面。本工具只生成配置覆盖并调用 `build.sh`，不替你搭源码树。
 
 `内核工坊` 不直接修改 `config.sh`。它生成 `config.local.sh`，先 `source` 原 `config.sh`，再覆盖勾选项，然后调用：
 
