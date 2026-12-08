@@ -34,7 +34,7 @@ namespace WpfApp1
             var target = await LvdaoVisualFlashProbe.ProbeAsync();
             VisualFlashGateText.Text = target.Passed
                 ? $"门禁通过 · {target.Model} / {target.Codename} · {target.Mode} · 槽位 {target.CurrentSlot}"
-                : $"门禁未通过 · {target.Reason}";
+                : $"门禁没过 · {target.Reason}";
             VisualFlashGateText.Foreground = target.Passed
                 ? (System.Windows.Media.Brush)FindResource("LvdaoSuccessBrush")
                 : (System.Windows.Media.Brush)FindResource("LvdaoDangerBrush");
@@ -76,7 +76,7 @@ namespace WpfApp1
             var device = await LvdaoDeviceProbe.ProbeAsync();
             if (!device.IsOnline)
             {
-                AppendPartitionLog("未检测到 ADB 设备。");
+                AppendPartitionLog("没找到 ADB 设备。");
                 return;
             }
 
@@ -91,7 +91,7 @@ namespace WpfApp1
                 "for f in /dev/block/by-name/*; do " +
                 "n=${f##*/}; s=$(blockdev --getsize64 \"$f\" 2>/dev/null || echo 0); " +
                 "echo \"$n|$f|$s\"; done";
-            AppendPartitionLog("读取设备分区表…");
+            AppendPartitionLog("雫正在读设备分区表…");
             var result = await LvdaoAdb.ShellAsync(device.Serial, $"su -c '{command}'");
             if (result.ExitCode != 0 || string.IsNullOrWhiteSpace(result.Output))
             {
@@ -121,15 +121,15 @@ namespace WpfApp1
                 });
             }
 
-            PartitionInfoText.Text = $"已读取 {_partitions.Count} 个分区 · {device.Model} · {device.Serial}";
-            AppendPartitionLog($"分区表读取完成：{_partitions.Count} 项。");
+            PartitionInfoText.Text = $"读到 {_partitions.Count} 个分区 · {device.Model} · {device.Serial}";
+            AppendPartitionLog($"分区表读完了：{_partitions.Count} 项。");
         }
 
         private async void BackupSelectedPartition_Click(object sender, RoutedEventArgs e)
         {
             if (PartitionGrid.SelectedItem is not LvdaoPartition partition)
             {
-                WpfMessageBox.Show("请先在分区表里选择一个分区。", "未选择分区", MessageBoxButton.OK, MessageBoxImage.Information);
+                WpfMessageBox.Show("先在分区表里选一个分区。", "还没选分区", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -148,7 +148,7 @@ namespace WpfApp1
             }
 
             if (WpfMessageBox.Show(
-                    $"将读取 {partition.Name}\n{partition.BlockPath}\n\n备份为本地镜像。继续？",
+                    $"要读取 {partition.Name}\n{partition.BlockPath}\n\n备份成本地镜像吗？继续？",
                     "备份分区", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                 return;
 
@@ -158,7 +158,7 @@ namespace WpfApp1
 
             try
             {
-                AppendPartitionLog($"开始备份 {partition.Name} -> {output}");
+                AppendPartitionLog($"雫开始备份 {partition.Name} -> {output}");
                 var command = $"su -c 'dd if={partition.BlockPath} bs=4M'";
                 var result = await LvdaoAdb.ExecOutToFileAsync(device.Serial, command, output, CancellationToken.None);
                 if (result.ExitCode != 0)
@@ -192,7 +192,7 @@ namespace WpfApp1
             if (dialog.ShowDialog() == true)
             {
                 _selectedPartitionImage = dialog.FileName;
-                AppendPartitionLog($"已选择镜像：{dialog.FileName}");
+                AppendPartitionLog($"选好镜像了：{dialog.FileName}");
             }
         }
 
@@ -264,7 +264,7 @@ namespace WpfApp1
             }
 
             if (WpfMessageBox.Show(
-                    $"将把\n{_selectedPartitionImage}\n\n写入 {partition.Name}\n{partition.BlockPath}\n\n不会清除 userdata。继续？",
+                    $"要写入的镜像：\n{_selectedPartitionImage}\n\n目标：{partition.Name}\n{partition.BlockPath}\n\n不会清 userdata。继续？",
                     "刷入分区", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
 
@@ -338,7 +338,7 @@ namespace WpfApp1
             {
                 LocalFirmwareBox.Items.Add(new ComboBoxItem
                 {
-                    Content = $"固件目录不存在：{LocalFirmwareRoot}（可在设置里修改）",
+                    Content = $"固件目录不存在：{LocalFirmwareRoot}（可在设置里改）",
                     IsEnabled = false
                 });
                 return;
@@ -388,21 +388,21 @@ namespace WpfApp1
         {
             if (_visualFlashBusy)
             {
-                AppendVisualFlashLog("已有任务在运行。");
+                AppendVisualFlashLog("已经有任务在跑了。");
                 return;
             }
 
             var source = FlashSourceBox.Text.Trim();
             if (string.IsNullOrWhiteSpace(source) || (!File.Exists(source) && !Directory.Exists(source)))
             {
-                WpfMessageBox.Show("请先选择 OFP、OTA ZIP、payload.bin、镜像或散包目录。", "没有固件来源",
+                WpfMessageBox.Show("先选 OFP、OTA ZIP、payload.bin、镜像或散包目录。", "没有固件来源",
                     MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
             _flashPrepareCts = new CancellationTokenSource();
             var ct = _flashPrepareCts.Token;
-            SetVisualFlashBusy(true, "正在识别固件…");
+            SetVisualFlashBusy(true, "雫正在识别固件…");
             CancelPrepareButton.IsEnabled = true;
             VisualFlashTabs.SelectedIndex = 1;
             _flashPlan.Clear();
@@ -465,7 +465,7 @@ namespace WpfApp1
                 await AutoMergeSuperAsync(extractDir, ct);
                 FlashWorkDirBox.Text = extractDir;
                 await BuildFlashPlanAsync(true);
-                StatusText.Text = "固件已准备";
+                StatusText.Text = "固件准备好了";
             }
             catch (OperationCanceledException)
             {
@@ -597,7 +597,7 @@ namespace WpfApp1
         {
             if (string.IsNullOrWhiteSpace(_flashExtractDir) || !Directory.Exists(_flashExtractDir))
             {
-                AppendVisualFlashLog("请先选择并解包固件。");
+                AppendVisualFlashLog("先选固件并解包。");
                 return;
             }
 
@@ -689,7 +689,7 @@ namespace WpfApp1
                 (skipped > 0 ? $" · 跳过 {skipped} 个分段/逻辑镜像" : "");
             AppendVisualFlashLog($"刷写计划：{_flashPlan.Count} 项，总大小 {FormatSize(totalBytes)}。");
             if (_flashPlan.Count == 0)
-                AppendVisualFlashLog("没有可加入计划的分区。");
+                AppendVisualFlashLog("没有能加入计划的分区。");
         }
 
         private static string NormalizeImageBase(string name)
@@ -785,31 +785,31 @@ namespace WpfApp1
             var selected = _flashPlan.Where(p => p.IsSelected).ToList();
             if (selected.Count == 0)
             {
-                WpfMessageBox.Show("刷写计划里没有勾选任何分区。", "没有可刷项", MessageBoxButton.OK, MessageBoxImage.Information);
+                WpfMessageBox.Show("刷写计划里一个分区都没勾。", "没有可刷项", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
             if (FlashDryRunBox.IsChecked == true)
             {
-                AppendVisualFlashLog("dry-run：只生成命令，不接触设备。");
+                AppendVisualFlashLog("dry-run：只生成命令，不碰设备。");
                 foreach (var item in selected)
                 {
                     item.Status = "计划";
                     AppendVisualFlashLog($"fastboot flash {item.Target} \"{item.ImagePath}\"");
                 }
-                StatusText.Text = "dry-run 计划已生成";
+                StatusText.Text = "dry-run 计划生成好了";
                 return;
             }
 
             var gate = await LvdaoVisualFlashProbe.ProbeAsync();
             if (!gate.Passed)
             {
-                WpfMessageBox.Show($"设备门禁未通过：{gate.Reason}", "禁止刷写", MessageBoxButton.OK, MessageBoxImage.Error);
+                WpfMessageBox.Show($"设备门禁没过：{gate.Reason}", "门禁不让刷", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
             if (WpfMessageBox.Show(
-                    $"即将向 {gate.Model} 刷写 {selected.Count} 个分区：\n\n" +
+                    $"准备向 {gate.Model} 刷写 {selected.Count} 个分区：\n\n" +
                     string.Join("\n", selected.Take(12).Select(p => $"{p.Partition} -> {p.Target}")) +
                     (selected.Count > 12 ? $"\n…以及另外 {selected.Count - 12} 项" : "") +
                     "\n\n不会自动清除 userdata。继续？",
@@ -818,12 +818,12 @@ namespace WpfApp1
 
             _visualFlashCts = new CancellationTokenSource();
             var ct = _visualFlashCts.Token;
-            SetVisualFlashBusy(true, "正在准备 Fastboot…");
+            SetVisualFlashBusy(true, "雫正在准备 Fastboot…");
             var anyLogical = selected.Any(p => p.IsLogical);
             var target = await EnsureFastbootAsync(anyLogical);
             if (target == null)
             {
-                AppendVisualFlashLog("无法进入所需的 Fastboot 模式，已取消。");
+                AppendVisualFlashLog("进不去需要的 Fastboot 模式，取消了。");
                 SetVisualFlashBusy(false, "未进入 Fastboot");
                 return;
             }
@@ -843,7 +843,7 @@ namespace WpfApp1
                 {
                     item.Status = "分区不存在";
                     AppendVisualFlashLog($"Fastboot 中不存在 {item.Target}，已停止。");
-                    SetVisualFlashBusy(false, "刷写已停止");
+                    SetVisualFlashBusy(false, "刷写停下来了");
                     return;
                 }
             }
@@ -855,7 +855,7 @@ namespace WpfApp1
                 {
                     if (ct.IsCancellationRequested)
                     {
-                        AppendVisualFlashLog("收到停止请求，剩余分区未执行。");
+                        AppendVisualFlashLog("收到停止请求，剩下的分区不刷了。");
                         break;
                     }
 
@@ -885,7 +885,7 @@ namespace WpfApp1
                     await LvdaoFastboot.RunAsync(target.Serial, new[] { "reboot" }, line => AppendVisualFlashLog(line), CancellationToken.None);
                 }
 
-                StatusText.Text = failed ? "刷写失败" : ct.IsCancellationRequested ? "刷写已停止" : "刷写完成";
+                StatusText.Text = failed ? "刷写失败" : ct.IsCancellationRequested ? "刷写停下来了" : "刷写完成";
             }
             catch (Exception ex)
             {
@@ -956,7 +956,7 @@ namespace WpfApp1
                 await Task.Delay(1500);
             }
 
-            AppendVisualFlashLog("等待 Fastboot 超时。");
+            AppendVisualFlashLog("等 Fastboot 超时了。");
             return null;
         }
 
@@ -1031,7 +1031,7 @@ namespace WpfApp1
             var devices = await LvdaoFastboot.DevicesAsync();
             if (devices.Count == 0)
             {
-                AppendToolLog("没有 Fastboot 设备。请先重启到 Bootloader 或 FastbootD。");
+                AppendToolLog("没找到 Fastboot 设备。先重启到 Bootloader 或 FastbootD。");
                 return;
             }
             foreach (var serial in devices)
@@ -1075,7 +1075,7 @@ namespace WpfApp1
             ModuleEmptyHint.Visibility = _modules.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             ModuleList.Visibility = _modules.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
 
-            AppendToolLog($"已读取 {_modules.Count} 个模块：启用 {_modules.Count(m => m.Enabled && !m.PendingRemove)} / " +
+            AppendToolLog($"读到 {_modules.Count} 个模块：启用 {_modules.Count(m => m.Enabled && !m.PendingRemove)} / " +
                           $"禁用 {_modules.Count(m => !m.Enabled)} / 待删除 {_modules.Count(m => m.PendingRemove)}");
         }
 
@@ -1321,7 +1321,7 @@ namespace WpfApp1
             var package = await LvdaoAdb.ShellAsync(device.Serial, "pm list packages moe.shizuku");
             if (!package.Output.Contains("moe.shizuku", StringComparison.OrdinalIgnoreCase))
             {
-                AppendToolLog("设备上没有安装 Shizuku。");
+                AppendToolLog("设备上没装 Shizuku。");
                 return;
             }
 
@@ -1329,7 +1329,7 @@ namespace WpfApp1
                 "sh /storage/emulated/0/Android/data/moe.shizuku.privileged.api/start.sh");
             AppendToolLog(result.Output.Trim());
             AppendToolLog(result.ExitCode == 0
-                ? "已通过 start.sh 启动 Shizuku 服务。"
+                ? "Shizuku 服务启动好了。"
                 : $"启动失败，退出码 {result.ExitCode}。可改在 Shizuku 应用内用无线调试启动。");
         }
 
@@ -1417,7 +1417,7 @@ namespace WpfApp1
             var scrcpy = LvdaoShell.FindTool("scrcpy");
             if (scrcpy == null)
             {
-                AppendToolLog("没有找到 scrcpy，改为截屏预览。");
+                AppendToolLog("没找到 scrcpy，改成截屏预览。");
                 await CaptureScreenshotAsync();
                 return;
             }
@@ -1442,7 +1442,7 @@ namespace WpfApp1
                 psi.ArgumentList.Add("--window-title");
                 psi.ArgumentList.Add("滤叨 · OnePlus 13");
                 Process.Start(psi);
-                AppendToolLog("已启动 scrcpy。");
+                AppendToolLog("scrcpy 启动好了。");
             }
             catch (Exception ex)
             {
@@ -1467,7 +1467,7 @@ namespace WpfApp1
             var result = await LvdaoAdb.ExecOutToFileAsync(device.Serial, "exec-out screencap -p", path, CancellationToken.None);
             if (result.ExitCode == 0 && File.Exists(path))
             {
-                AppendToolLog($"截屏已保存：{path}");
+                AppendToolLog($"截屏保存好了：{path}");
                 LvdaoShell.OpenPath(path);
             }
             else
@@ -1511,7 +1511,7 @@ namespace WpfApp1
                 return;
             }
 
-            AppendToolLog("没有 ADB 或 Fastboot 设备。");
+            AppendToolLog("没找到 ADB 或 Fastboot 设备。");
         }
 
         private void BrowseSuperMergeDir_Click(object sender, RoutedEventArgs e)
@@ -1808,7 +1808,7 @@ namespace WpfApp1
                     : device.Slot.TrimStart('_').ToLowerInvariant();
                 return new LvdaoVisualFlashTarget(
                     passed,
-                    passed ? $"{device.Model} / {device.Codename}" : $"型号 {device.Model} / 代号 {device.Codename} 不匹配",
+                    passed ? $"{device.Model} / {device.Codename}" : $"型号 {device.Model} / 代号 {device.Codename} 对不上",
                     "adb",
                     device.Serial,
                     device.Model,
@@ -1827,7 +1827,7 @@ namespace WpfApp1
                              || product.Contains("CPH2653", StringComparison.OrdinalIgnoreCase);
                 return new LvdaoVisualFlashTarget(
                     passed,
-                    passed ? $"product={product}" : $"product={product} 不匹配 sun / CPH2653",
+                    passed ? $"product={product}" : $"product={product} 不是 sun / CPH2653",
                     "fastboot",
                     fastboot,
                     "CPH2653",

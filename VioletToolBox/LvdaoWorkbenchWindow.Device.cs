@@ -23,15 +23,15 @@ public partial class LvdaoWorkbenchWindow
         _deviceBusy = true;
         try
         {
-            DeviceInfoHint.Text = "正在读取设备信息…";
+            DeviceInfoHint.Text = "雫正在读设备信息…";
             var fields = new List<LvdaoDeviceField>();
             var device = await LvdaoDeviceProbe.ProbeAsync();
             if (!device.IsOnline)
             {
-                fields.Add(new LvdaoDeviceField("设备状态", "未连接"));
-                fields.Add(new LvdaoDeviceField("提示", "插好数据线，确认已开启 USB 调试并授权本机"));
+                fields.Add(new LvdaoDeviceField("设备状态", "还没连上"));
+                fields.Add(new LvdaoDeviceField("提示", "插好数据线，确认 USB 调试开着，并授权本机"));
                 DeviceInfoList.ItemsSource = fields;
-                DeviceInfoHint.Text = "没有检测到 ADB 设备";
+                DeviceInfoHint.Text = "没找到 ADB 设备";
                 return;
             }
 
@@ -83,7 +83,7 @@ public partial class LvdaoWorkbenchWindow
             fields.Add(new LvdaoDeviceField("操作系统", Environment.OSVersion.VersionString));
 
             DeviceInfoList.ItemsSource = fields;
-            DeviceInfoHint.Text = $"已读取 {fields.Count} 项 · {DateTime.Now:HH:mm:ss} · 点任意一行可复制";
+            DeviceInfoHint.Text = $"读到 {fields.Count} 项 · {DateTime.Now:HH:mm:ss} · 点任意一行可复制";
         }
         catch (Exception ex)
         {
@@ -126,7 +126,7 @@ public partial class LvdaoWorkbenchWindow
         foreach (var field in fields)
             sb.AppendLine($"{field.Label}: {field.Value}");
         File.WriteAllText(dialog.FileName, sb.ToString(), Encoding.UTF8);
-        DeviceInfoHint.Text = $"已保存到 {dialog.FileName}";
+        DeviceInfoHint.Text = $"保存好了：{dialog.FileName}";
     }
 
     private async void RebootDevice_Click(object sender, RoutedEventArgs e)
@@ -140,9 +140,9 @@ public partial class LvdaoWorkbenchWindow
             "fastboot" => ("重启到 Fastboot", "reboot bootloader", "reboot-bootloader", ""),
             "fastbootd" => ("重启到 FastbootD", "reboot fastboot", "reboot fastboot", ""),
             "recovery" => ("重启到 Recovery", "reboot recovery", "reboot recovery", ""),
-            "edl" => ("重启到 9008 (EDL)", "reboot edl", "oem edl", "EDL 模式会直接进入底层下载模式，屏幕会黑掉。"),
+            "edl" => ("重启到 9008 (EDL)", "reboot edl", "oem edl", "EDL 会直接进底层下载模式，屏幕会黑掉。"),
             "poweroff" => ("关机", "shell reboot -p", "", ""),
-            "sideload" => ("重启到 Sideload", "reboot sideload", "", "Sideload 需要 Recovery 支持，普通系统重启后可能直接回到系统。"),
+            "sideload" => ("重启到 Sideload", "reboot sideload", "", "Sideload 要 Recovery 支持，普通重启可能直接回系统。"),
             _ => ("重启", "reboot", "reboot", "")
         };
 
@@ -159,11 +159,11 @@ public partial class LvdaoWorkbenchWindow
         if (DeviceActionLog == null)
             return;
 
-        DeviceActionLog.Text = $"正在执行：{label}…\r\n";
+        DeviceActionLog.Text = $"雫正在执行：{label}…\r\n";
         var adb = LvdaoShell.FindTool("adb");
         if (adb == null)
         {
-            DeviceActionLog.Text += "没有找到 adb。请先安装驱动或把 platform-tools 放进 PATH。\r\n";
+            DeviceActionLog.Text += "没找到 adb。先装驱动，或把 platform-tools 放进 PATH。\r\n";
             return;
         }
 
@@ -186,7 +186,7 @@ public partial class LvdaoWorkbenchWindow
         }
 
         DeviceActionLog.Text += failed
-            ? "命令返回了错误，设备可能不在对应模式。\r\n"
+            ? "命令报错了，设备可能不在对应模式。\r\n"
             : $"{label} 指令已发送。\r\n";
         DeviceActionHint.Text = $"{label} · {DateTime.Now:HH:mm:ss}";
     }
@@ -195,7 +195,7 @@ public partial class LvdaoWorkbenchWindow
     {
         await RefreshDeviceInfoAsync();
         await RefreshDriverStatusAsync();
-        DeviceActionHint.Text = $"设备状态已刷新 · {DateTime.Now:HH:mm:ss}";
+        DeviceActionHint.Text = $"设备状态刷新好了 · {DateTime.Now:HH:mm:ss}";
     }
 
     private async void RunRebootCommand_Click(object sender, RoutedEventArgs e)
@@ -212,7 +212,7 @@ public partial class LvdaoWorkbenchWindow
         var command = CustomRebootBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(command))
         {
-            DeviceActionHint.Text = "先在输入框里写一条 adb shell 命令，例如 reboot edl";
+            DeviceActionHint.Text = "先在输入框写一条 adb shell 命令，比如 reboot edl";
             return;
         }
         await RunRawRebootCommandAsync(command, command);
@@ -225,7 +225,7 @@ public partial class LvdaoWorkbenchWindow
         var device = await LvdaoDeviceProbe.ProbeAsync();
         if (!device.IsOnline)
         {
-            DeviceActionLog.Text = "没有检测到 ADB 设备，无法执行。\r\n";
+            DeviceActionLog.Text = "没找到 ADB 设备，执行不了。\r\n";
             return;
         }
 
@@ -243,7 +243,7 @@ public partial class LvdaoWorkbenchWindow
 
         _selfCheckRows.Clear();
         SelfCheckList.ItemsSource = null;
-        SelfCheckSummary.Text = "正在自检…";
+        SelfCheckSummary.Text = "雫正在自检…";
         SelfCheckLog.Text = string.Empty;
 
         void Add(string name, string state, string detail, bool passed)
@@ -257,7 +257,7 @@ public partial class LvdaoWorkbenchWindow
         Add("adb", adb == null ? "缺失" : "可用", adb ?? "PATH 与常见目录都没找到 adb.exe", adb != null);
 
         var fastboot = LvdaoShell.FindTool("fastboot");
-        Add("fastboot", fastboot == null ? "缺失" : "可用", fastboot ?? "没找到 fastboot.exe，救砖相关功能不可用", fastboot != null);
+        Add("fastboot", fastboot == null ? "缺失" : "可用", fastboot ?? "没找到 fastboot.exe，救砖功能用不了", fastboot != null);
 
         var wsl = await ReadWslDistrosAsync();
         var distro = _settings.WslDistro;
@@ -278,8 +278,8 @@ public partial class LvdaoWorkbenchWindow
         Add("随包驱动", driver == null ? "缺失" : "存在", driver ?? "drivers/oneplus13/android_winusb.inf 不存在", driver != null);
 
         var device = await LvdaoDeviceProbe.ProbeAsync();
-        Add("ADB 设备", device.IsOnline ? "在线" : "未连接",
-            device.IsOnline ? $"{device.Model} · {device.Serial}" : "没有检测到已授权的设备", device.IsOnline);
+        Add("ADB 设备", device.IsOnline ? "在线" : "还没连上",
+            device.IsOnline ? $"{device.Model} · {device.Serial}" : "没找到已授权的设备", device.IsOnline);
 
         if (device.IsOnline)
         {
@@ -295,7 +295,7 @@ public partial class LvdaoWorkbenchWindow
         }
 
         var ok = _selfCheckRows.Count(r => r.Passed);
-        SelfCheckSummary.Text = $"自检完成：{ok}/{_selfCheckRows.Count} 项通过 · {DateTime.Now:HH:mm:ss}";
+        SelfCheckSummary.Text = $"自检完成喵：{ok}/{_selfCheckRows.Count} 项通过 · {DateTime.Now:HH:mm:ss}";
         SelfCheckLog.Text = string.Join("\r\n", _selfCheckRows.Select(r => $"[{(r.Passed ? "OK" : "!!")}] {r.Name}: {r.State} — {r.Detail}"));
     }
 

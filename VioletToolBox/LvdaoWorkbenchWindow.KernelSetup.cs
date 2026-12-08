@@ -32,8 +32,8 @@ public partial class LvdaoWorkbenchWindow
         KernelOutputDirBox.Text = _settings.OutputDirectory;
         KernelWslBox.Text = _settings.WslDistro;
         KernelSetupStatus.Text = IsKernelSetupReady()
-            ? "目录已就绪"
-            : "尚未选择目录。先按 kernel-docs 的文档搭好源码树，再选 release\\build。";
+            ? "目录没问题"
+            : "还没选目录。先按 kernel-docs 的文档搭好源码树，再选 release\\build。";
     }
 
     private void BrowseKernelRoot_Click(object sender, RoutedEventArgs e) =>
@@ -83,7 +83,7 @@ public partial class LvdaoWorkbenchWindow
             problems.Add("WSL 发行版为空");
 
         KernelSetupStatus.Text = problems.Count == 0
-            ? "检查通过：build.sh 与 config.sh 都存在"
+            ? "检查通过：build.sh 与 config.sh 都在"
             : string.Join("；", problems);
     }
 
@@ -99,7 +99,7 @@ public partial class LvdaoWorkbenchWindow
         _settings.Save();
         LoadConfigIntoUi();
         UpdateKernelSetupVisibility();
-        StatusText.Text = "内核工程已就绪";
+        StatusText.Text = "内核工程就绪";
     }
 
     private void ApplyKernelSetupBoxes()

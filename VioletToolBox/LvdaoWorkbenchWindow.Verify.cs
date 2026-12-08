@@ -40,7 +40,7 @@ namespace WpfApp1
                 return;
             }
 
-            RomVerdictText.Text = deep ? "正在深度校验（大包会久一点）…" : "正在体检…";
+            RomVerdictText.Text = deep ? "雫正在深度校验（大包会久一点）…" : "雫正在体检…";
             RomFindingsBox.Clear();
             var progress = new Progress<string>(p => RomVerdictText.Text = $"校验中 {p}");
 
@@ -53,10 +53,10 @@ namespace WpfApp1
 
                 RomFindingsBox.Text = sb.ToString();
                 RomVerdictText.Text = report.Failed
-                    ? "结论：不建议刷 —— 有 FAIL 项"
+                    ? "雫的结论：不建议刷 —— 有 FAIL 项"
                     : report.Findings.Any(f => f.Status == "warn")
-                        ? "结论：可以刷，但先看 WARN"
-                        : "结论：检查通过";
+                        ? "雫的结论：可以刷，但先看 WARN"
+                        : "雫的结论：检查通过";
             }
             catch (Exception ex)
             {
@@ -77,7 +77,7 @@ namespace WpfApp1
             var device = await LvdaoDeviceProbe.ProbeAsync();
             if (!device.IsOnline)
             {
-                RomVerdictText.Text = "反回滚需要手机开机并连上 ADB。";
+                RomVerdictText.Text = "反回滚要手机开机并连上 ADB。";
                 return;
             }
 
@@ -94,22 +94,22 @@ namespace WpfApp1
 
                 if (string.IsNullOrWhiteSpace(romVersion) || string.IsNullOrWhiteSpace(installedVersion))
                 {
-                    RomVerdictText.Text = "版本读不出来，无法判断";
+                    RomVerdictText.Text = "读不出版本，判断不了";
                     RomFindingsBox.Text = sb.ToString();
                     return;
                 }
 
                 var compare = CompareVersion(installedVersion, romVersion);
                 sb.AppendLine(compare > 0
-                    ? "结论：这是降级包 —— OnePlus 13 在 16.0.3.501 之后有硬件熔丝，降级会变砖。"
+                    ? "雫的结论：这是降级包 —— OnePlus 13 在 16.0.3.501 之后有硬件熔丝，降级会变砖。"
                     : compare == 0
-                        ? "结论：同版本，可以刷。"
-                        : "结论：升级包，可以刷。");
+                        ? "雫的结论：同版本，可以刷。"
+                        : "雫的结论：升级包，可以刷。");
                 if (installedVersion.StartsWith(RollbackFuseBuild, StringComparison.OrdinalIgnoreCase))
-                    sb.AppendLine("提示：当前已在熔丝版本，绝对不要刷更旧的包。");
+                    sb.AppendLine("提醒：当前已在熔丝版本，绝对不要刷更旧的包。");
 
                 RomFindingsBox.Text = sb.ToString();
-                RomVerdictText.Text = compare > 0 ? "结论：禁止降级" : "结论：反回滚检查通过";
+                RomVerdictText.Text = compare > 0 ? "雫的结论：禁止降级" : "雫的结论：反回滚检查通过";
             }
             catch (Exception ex)
             {
@@ -146,7 +146,7 @@ namespace WpfApp1
         {
             DebloatList.ItemsSource = LvdaoDebloat.CuratedList();
             DebloatCountText.Text = $"共 {LvdaoDebloat.CuratedList().Count} 项，可多选；滚轮或拖动右侧滚动条";
-            RomVerdictText.Text = "已载入精简清单，可多选。";
+            RomVerdictText.Text = "精简清单载好了，可以多选。";
         }
 
         private async void RemoveDebloat_Click(object sender, RoutedEventArgs e)
@@ -161,11 +161,11 @@ namespace WpfApp1
             var device = await LvdaoDeviceProbe.ProbeAsync();
             if (!device.IsOnline)
             {
-                RomVerdictText.Text = "没有 ADB 设备。";
+                RomVerdictText.Text = "没找到 ADB 设备。";
                 return;
             }
 
-            if (WpfMessageBox.Show($"移除 {selected.Count} 个应用（仅当前用户，可恢复）？",
+            if (WpfMessageBox.Show($"要移除 {selected.Count} 个应用（仅当前用户，可恢复）吗？",
                     "可逆精简", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK)
                 return;
 
@@ -204,14 +204,14 @@ namespace WpfApp1
             var device = await LvdaoDeviceProbe.ProbeAsync();
             if (!device.IsOnline)
             {
-                RomVerdictText.Text = "没有 ADB 设备。";
+                RomVerdictText.Text = "没找到 ADB 设备。";
                 return;
             }
 
             var removed = LvdaoDebloat.RemovedByUs(device.Serial);
             if (removed.Count == 0)
             {
-                RomVerdictText.Text = "本机没有记录到被移除的应用。";
+                RomVerdictText.Text = "本机没找到被移除应用的记录。";
                 return;
             }
 
@@ -281,7 +281,7 @@ namespace WpfApp1
             var device = await LvdaoDeviceProbe.ProbeAsync();
             if (!device.IsOnline)
             {
-                RescueBox.Text = "没有 ADB 设备，抓不到日志。";
+                RescueBox.Text = "没找到 ADB 设备，抓不到日志。";
                 return;
             }
 
@@ -307,7 +307,7 @@ namespace WpfApp1
                 sb.AppendLine($"{name} · {LvdaoRomInspector.FormatSize(result.Output.Length)}");
             }
 
-            RescueBox.Text = $"日志已保存到：{dir}\r\n\r\n{sb}";
+            RescueBox.Text = $"日志保存好了：{dir}\r\n\r\n{sb}";
         }
 
         private void AnalyzeBootLogs_Click(object sender, RoutedEventArgs e)
@@ -325,7 +325,7 @@ namespace WpfApp1
             var findings = LvdaoBootLogAnalyzer.Analyze(text);
             if (findings.Count == 0)
             {
-                RescueBox.Text = "没有匹配到常见的致命错误。";
+                RescueBox.Text = "没匹配到常见的致命错误。";
                 return;
             }
 

@@ -122,17 +122,17 @@ namespace WpfApp1
 
             PageSubtitleText.Text = tag switch
             {
-                "overview" => "只服务 CPH2653 的本地内核工作台",
-                "device" => "设备信息、快捷重启与工具自检",
-                "kernel" => "勾选配置，生成覆盖层，驱动原 build.sh",
-                "flash" => "先备份，再写入；门禁不通过时禁止刷入",
+                "overview" => "只伺候 CPH2653 的本地内核工作台 · 雫的地盘",
+                "device" => "设备信息、快捷重启和自检",
+                "kernel" => "勾选配置、生成覆盖层，再驱动原 build.sh",
+                "flash" => "先备份再写入；门禁不过不准刷",
                 "partition" => "分区备份、OFP/OTA/payload 解包与欧加线刷",
                 "files" => "直接调用本机 adb，默认从 /sdcard/ 开始",
                 "toolkit" => "把别人的好方法接成本地一键动作",
                 "projects" => "只做索引，不改别人的仓库",
-                "docs" => "只索引工程根目录下的本地文档",
+                "docs" => "只索引你挑的本地文档，雫不会乱翻",
                 "settings" => "路径、WSL 发行版和本地状态",
-                "driver" => "Android USB 驱动检测、安装与 ADB 重连",
+                "driver" => "驱动的事交给雫",
                 _ => string.Empty
             };
 
@@ -194,7 +194,7 @@ namespace WpfApp1
 
         private async void ReconnectDevice_Click(object sender, RoutedEventArgs e)
         {
-            StatusText.Text = "正在重连 ADB...";
+            StatusText.Text = "雫正在重连 ADB…";
             var adb = LvdaoShell.FindTool("adb");
             if (adb != null)
             {
@@ -208,22 +208,22 @@ namespace WpfApp1
 
         private async Task RefreshOverviewAsync()
         {
-            StatusText.Text = "正在检测设备...";
+            StatusText.Text = "雫正在找设备…";
             var device = await LvdaoDeviceProbe.ProbeAsync();
             var gate = LvdaoDeviceProbe.EvaluateGate(device);
             var identity = await LvdaoDeviceProbe.ProbeIdentityAsync(device);
 
             SidebarDeviceText.Text = device.IsOnline
                 ? $"{device.Model} · {device.Mode}"
-                : "未连接";
+                : "还没连上";
             SidebarKernelText.Text = identity.Summary;
 
             OverviewDeviceName.Text = device.IsOnline
                 ? $"{device.Model} · {device.Codename}"
-                : "未检测到设备";
+                : "没找到设备";
             OverviewDeviceDetail.Text = device.IsOnline
                 ? $"{device.Firmware}\nAndroid {device.AndroidVersion} · 槽位 {device.Slot} · 序列号 {device.Serial}"
-                : "请连接 USB 并确认已开启 USB 调试。";
+                : "插好 USB，确认调试开着哦。";
             OverviewModeText.Text = device.Mode.ToUpperInvariant();
             OverviewGateText.Text = gate.Passed
                 ? $"门禁：通过 · {gate.Reason}"
@@ -282,14 +282,14 @@ namespace WpfApp1
             LoadArtifacts();
             LoadConfigIntoUi();
             UpdateKernelSetupVisibility();
-            StatusText.Text = "设置已保存";
+            StatusText.Text = "设置保存好了～";
         }
 
         private void LoadConfigIntoUi()
         {
             if (string.IsNullOrWhiteSpace(_settings.BuildDirectory))
             {
-                ConfigPreviewBox.Text = "还没有选择内核工程目录。请在上方“选择工程目录”里指定 kernel-docs 的 release\\build。";
+                ConfigPreviewBox.Text = "还没选内核工程目录。先去上面指一下 kernel-docs 的 release\\build 吧。";
                 return;
             }
 
@@ -358,7 +358,7 @@ namespace WpfApp1
         {
             if (string.IsNullOrWhiteSpace(_settings.BuildDirectory))
             {
-                ConfigPreviewBox.Text = "还没有选择内核工程目录。";
+                ConfigPreviewBox.Text = "还没选内核工程目录。";
                 return;
             }
             ConfigPreviewBox.Text = BuildOverlay().Render(Path.Combine(_settings.BuildDirectory, "config.sh"));
@@ -369,7 +369,7 @@ namespace WpfApp1
             if (string.IsNullOrWhiteSpace(_settings.BuildDirectory))
             {
                 UpdateKernelSetupVisibility();
-                StatusText.Text = "先选择内核工程目录";
+                StatusText.Text = "先选内核工程目录哦";
                 return;
             }
             var overlay = BuildOverlay();
@@ -381,7 +381,7 @@ namespace WpfApp1
                 File.Copy(path, backup, true);
             File.WriteAllText(path, overlay.Render(configPath), new UTF8Encoding(false));
             ConfigPreviewBox.Text = diff;
-            StatusText.Text = $"已写入 {path}（备份 {Path.GetFileName(backup)}）";
+            StatusText.Text = $"写好了：{path}（备份 {Path.GetFileName(backup)}）";
         }
 
         private async void DryRunBuild_Click(object sender, RoutedEventArgs e) => await RunBuildAsync(true);
@@ -395,11 +395,11 @@ namespace WpfApp1
                 try
                 {
                     _buildProcess.Kill(true);
-                    BuildStatusText.Text = "已请求停止";
+                    BuildStatusText.Text = "收到，正在停";
                 }
                 catch (Exception ex)
                 {
-                    BuildStatusText.Text = $"停止失败：{ex.Message}";
+                    BuildStatusText.Text = $"停不下来：{ex.Message}";
                 }
             }
         }
@@ -408,14 +408,14 @@ namespace WpfApp1
         {
             if (_buildProcess is { HasExited: false })
             {
-                BuildStatusText.Text = "已有构建在运行";
+                BuildStatusText.Text = "已经有一个构建在跑了";
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(_settings.BuildDirectory))
             {
                 UpdateKernelSetupVisibility();
-                BuildStatusText.Text = "先选择内核工程目录";
+                BuildStatusText.Text = "先选内核工程目录哦";
                 return;
             }
 
@@ -440,7 +440,7 @@ namespace WpfApp1
 
             _buildLog.Clear();
             _buildLog.AppendLine($"> wsl {string.Join(" ", args)}");
-            BuildStatusText.Text = dryRun ? "dry-run 运行中..." : "构建运行中...";
+            BuildStatusText.Text = dryRun ? "雫在跑 dry-run…" : "雫在编译…";
 
             var psi = new ProcessStartInfo
             {
@@ -460,7 +460,7 @@ namespace WpfApp1
                 _buildProcess = Process.Start(psi);
                 if (_buildProcess == null)
                 {
-                    BuildStatusText.Text = "无法启动 wsl.exe";
+                    BuildStatusText.Text = "启动不了 wsl.exe";
                     return;
                 }
 
@@ -472,13 +472,13 @@ namespace WpfApp1
                 await _buildProcess.WaitForExitAsync();
                 var code = _buildProcess.ExitCode;
                 BuildStatusText.Text = code == 0
-                    ? (dryRun ? "dry-run 通过" : "构建完成")
-                    : $"构建失败，退出码 {code}";
+                    ? (dryRun ? "dry-run 通过～" : "编译完成喵")
+                    : $"编译失败，退出码 {code}";
                 LoadArtifacts();
             }
             catch (Exception ex)
             {
-                BuildStatusText.Text = $"构建启动失败：{ex.Message}";
+                BuildStatusText.Text = $"启动构建失败：{ex.Message}";
                 _buildLog.AppendLine(ex.ToString());
             }
             finally
@@ -591,7 +591,7 @@ namespace WpfApp1
 
         private async void RescueBoot_Click(object sender, RoutedEventArgs e)
         {
-            if (WpfMessageBox.Show("确认刷回原厂 boot？只写 boot 分区，不碰 userdata。", "救砖确认",
+            if (WpfMessageBox.Show("要刷回原厂 boot 吗？只写 boot 分区，不碰 userdata。", "救砖确认",
                     MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
             await RunFlashScriptAsync(new[] { "-Mode", "Rescue", "-Yes" });
@@ -602,7 +602,7 @@ namespace WpfApp1
             var image = FlashImageBox.Text.Trim();
             if (!File.Exists(image))
             {
-                WpfMessageBox.Show("请先选择存在的 boot 镜像。", "无法刷入", MessageBoxButton.OK, MessageBoxImage.Warning);
+                WpfMessageBox.Show("先选一个存在的 boot 镜像。", "刷不了", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -610,11 +610,11 @@ namespace WpfApp1
             var gate = LvdaoDeviceProbe.EvaluateGate(device);
             if (!gate.Passed)
             {
-                WpfMessageBox.Show($"设备门禁未通过：{gate.Reason}", "禁止刷入", MessageBoxButton.OK, MessageBoxImage.Error);
+                WpfMessageBox.Show($"设备门禁没过：{gate.Reason}", "门禁不让刷", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
-            if (WpfMessageBox.Show($"即将把\n{image}\n写入 {device.Model} 的 boot 分区。\n\n会先备份当前 boot。继续？",
+            if (WpfMessageBox.Show($"准备把\n{image}\n写进 {device.Model} 的 boot 分区。\n\n会先备份当前 boot。继续吗？",
                     "刷入确认", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
 
@@ -1063,20 +1063,20 @@ namespace WpfApp1
             var device = await LvdaoDeviceProbe.ProbeAsync();
             if (!device.IsOnline)
             {
-                BuildStatusText.Text = "未检测到 ADB 设备。";
+                BuildStatusText.Text = "没找到 ADB 设备。";
                 return;
             }
 
-            BuildStatusText.Text = "正在读取内核身份…";
+            BuildStatusText.Text = "雫正在读内核身份…";
             var identity = await LvdaoDeviceProbe.ProbeIdentityAsync(device);
             var sb = new StringBuilder();
             sb.AppendLine($"内核身份：{identity.Summary}");
-            sb.AppendLine($"Root：{(identity.RootGranted ? "已授权" : "未授权")} · 管理器：{identity.Manager}");
+            sb.AppendLine($"Root：{(identity.RootGranted ? "已授权" : "还没授权")} · 管理器：{identity.Manager}");
             sb.AppendLine($"模块数：{identity.ModuleCount}");
             foreach (var row in identity.Rows)
                 sb.AppendLine($"{row.Label}：{row.Value}");
             ConfigPreviewBox.Text = sb.ToString();
-            BuildStatusText.Text = "内核身份已刷新。";
+            BuildStatusText.Text = "内核身份刷新好了。";
         }
 
         private void SelectNavigation(string tag)
@@ -1385,7 +1385,7 @@ namespace WpfApp1
         public static LvdaoGateResult EvaluateGate(LvdaoDeviceInfo device)
         {
             if (!device.IsOnline)
-                return new LvdaoGateResult(false, "未检测到 ADB 设备");
+                return new LvdaoGateResult(false, "没找到 ADB 设备");
             if (!string.Equals(device.Model, "CPH2653", StringComparison.OrdinalIgnoreCase))
                 return new LvdaoGateResult(false, $"型号是 {device.Model}，不是 CPH2653");
             if (!string.Equals(device.Codename, "sun", StringComparison.OrdinalIgnoreCase))
@@ -1412,8 +1412,8 @@ namespace WpfApp1
         {
             if (!device.IsOnline)
             {
-                return new LvdaoIdentityResult("未连接", false, "未知", 0, "—",
-                    new[] { new LvdaoIdentityRow("状态", "未连接") });
+                return new LvdaoIdentityResult("还没连上", false, "还没读到", 0, "—",
+                    new[] { new LvdaoIdentityRow("状态", "还没连上") });
             }
 
             var adb = LvdaoShell.FindTool("adb") ?? "adb";

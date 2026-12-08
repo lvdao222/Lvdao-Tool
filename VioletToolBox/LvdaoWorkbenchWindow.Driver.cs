@@ -22,7 +22,7 @@ public partial class LvdaoWorkbenchWindow
         try
         {
             if (OverviewDriverStatusText != null)
-                OverviewDriverStatusText.Text = "正在检查 USB 与驱动…";
+                OverviewDriverStatusText.Text = "雫正在检查 USB 与驱动…";
 
             var report = await LvdaoDriverSetup.InspectAsync();
             var adb = LvdaoShell.FindTool("adb");
@@ -37,7 +37,7 @@ public partial class LvdaoWorkbenchWindow
             if (OverviewDriverCountText != null)
             {
                 var packages = report.DriverPackages.Count == 0
-                    ? "未导入 Android 驱动包"
+                    ? "还没导入 Android 驱动包"
                     : $"已导入 {report.DriverPackages.Count} 个 Android 驱动包";
                 OverviewDriverCountText.Text = $"{packages} · ADB {(adb == null ? "未找到" : "已就绪")}";
             }
@@ -64,7 +64,7 @@ public partial class LvdaoWorkbenchWindow
             {
                 var bundled = LvdaoDriverSetup.FindBundledDriverInf();
                 DriverInfPathText.Text = bundled == null
-                    ? "随包驱动未找到；可以下载官方驱动或用“选择 INF”。"
+                    ? "没找到随包驱动；可以下官方驱动，或用“选择 INF”。"
                     : $"随包驱动：{bundled}";
             }
         }
@@ -86,8 +86,8 @@ public partial class LvdaoWorkbenchWindow
     private async Task InstallBundledDriverAsync()
     {
         if (WpfMessageBox.Show(
-                "将把随包的 Universal ADB 驱动导入系统，并尝试绑定到已连接的 Android 设备。\n\n" +
-                "需要管理员权限；Windows 可能弹出驱动发布者确认。继续？",
+                "会把随包的 Universal ADB 驱动导入系统，并尝试绑定到已连接的设备。\n\n" +
+                "需要管理员权限，Windows 可能弹驱动发布者确认。继续？",
                 "安装 Android USB 驱动", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
 
@@ -112,7 +112,7 @@ public partial class LvdaoWorkbenchWindow
         if (DriverLogBox == null)
             return;
 
-        DriverLogBox.Text = "正在导入驱动，请稍候…\r\n";
+        DriverLogBox.Text = "雫正在导入驱动，稍等…\r\n";
         DriverInstallButton.IsEnabled = false;
         try
         {
@@ -121,7 +121,7 @@ public partial class LvdaoWorkbenchWindow
             if (!ok && LvdaoDriverSetup.IsAccessDenied(log))
             {
                 var elevate = WpfMessageBox.Show(
-                    "普通权限下 pnputil 无法安装驱动。要现在用管理员权限重新打开本工具吗？",
+                    "普通权限下 pnputil 装不了驱动。要用管理员权限重新打开吗？",
                     "需要管理员权限", MessageBoxButton.YesNo, MessageBoxImage.Information);
                 if (elevate == MessageBoxResult.Yes)
                     RelaunchElevated();
@@ -161,7 +161,7 @@ public partial class LvdaoWorkbenchWindow
     {
         var target = LvdaoDriverSetup.EnsureBundledDriverDirectory();
         var zipPath = Path.Combine(target, "usb_driver_r13-windows.zip");
-        DriverLogBox.Text = "正在从 Google 官方地址下载 USB 驱动…\r\n";
+        DriverLogBox.Text = "雫正在从 Google 官方地址下载 USB 驱动…\r\n";
         try
         {
             using var http = new System.Net.Http.HttpClient();
@@ -205,7 +205,7 @@ public partial class LvdaoWorkbenchWindow
     {
         if (DriverLogBox == null)
             return;
-        DriverLogBox.Text = "正在重启 ADB…\r\n";
+        DriverLogBox.Text = "雫正在重启 ADB…\r\n";
         var (_, log) = await LvdaoDriverSetup.RestartAdbAsync();
         DriverLogBox.Text += log;
         await RefreshDriverStatusAsync();
@@ -223,7 +223,7 @@ public partial class LvdaoWorkbenchWindow
         var (ok, log) = await LvdaoDriverSetup.ExportLocalDriverAsync(dialog.FolderName);
         DriverLogBox.Text = log;
         if (ok)
-            WpfMessageBox.Show($"驱动已导出到：\n{dialog.FolderName}", "导出完成",
+            WpfMessageBox.Show($"驱动导出到：\n{dialog.FolderName}", "导出完成",
                 MessageBoxButton.OK, MessageBoxImage.Information);
     }
 }
