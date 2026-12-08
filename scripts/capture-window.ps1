@@ -1,5 +1,5 @@
 param(
-    [string]$ProcessName = 'VioletToolBox',
+    [string]$ProcessName = 'LvdaoTool',
     [string]$OutputPath = 'artifacts/workbench.png',
     [switch]$PrintWindow
 )

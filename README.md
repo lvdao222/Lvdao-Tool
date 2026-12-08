@@ -12,6 +12,7 @@
 - 上游项目：<https://github.com/Smart-Paocai/VioletToolBox>，原作者 Smart-Paocai 及贡献者。
 - 本 fork 的修改同样以 GPL-3.0 发布；分发二进制时必须同时提供对应源码。
 - `VioletToolBox/` 下部分旧版代码（如 `oujiaflash.cs`、`OppoOfpExtractor.cs`）来自上游，版权归原作者。
+- 修改内容、可执行文件改名与第三方组件归属见 [NOTICE.md](NOTICE.md)。
 
 ## 功能
 

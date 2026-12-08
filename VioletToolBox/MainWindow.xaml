@@ -8,7 +8,7 @@
 	xmlns:hc="https://handyorg.github.io/handycontrol"
 	xmlns:svg="http://sharpvectors.codeplex.com/svgc/"
 	xmlns:test1="clr-namespace:test1"
-	Title="紫罗兰工具箱"
+	Title="滤叨工具箱 · 旧版工具"
 	WindowStyle="None"
 	AllowsTransparency="True"
 	Background="#00FFFFFF"
@@ -398,7 +398,7 @@
 						FontWeight="Bold"
 						FontSize="18"
                         Height="22" Margin="10,6,0,0" FontFamily="Segoe UI Variable Display">
-                        <Run Text="紫罗兰工具箱"/>
+                        <Run Text="滤叨工具箱 · 旧版"/>
                         </TextBlock>
                         <Button
                             x:Name="CloseButton"

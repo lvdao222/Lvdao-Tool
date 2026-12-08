@@ -3,10 +3,10 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
-    <AssemblyName>VioletToolBox</AssemblyName>
-    <Product>VioletToolBox</Product>
-    <Title>VioletToolBox</Title>
-    <PackageId>VioletToolBox</PackageId>
+    <AssemblyName>LvdaoTool</AssemblyName>
+    <Product>LvdaoTool</Product>
+    <Title>LvdaoTool</Title>
+    <PackageId>LvdaoTool</PackageId>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>

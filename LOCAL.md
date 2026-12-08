@@ -11,7 +11,7 @@
 ```powershell
 $env:PATH="$env:LOCALAPPDATA\Microsoft\dotnet;$env:PATH"
 dotnet build 'VioletToolBox\SmartTool.csproj' -c Debug -v minimal
-Start-Process 'VioletToolBox\bin\Debug\net8.0-windows\win-x64\VioletToolBox.exe'
+Start-Process 'VioletToolBox\bin\Debug\net8.0-windows\win-x64\LvdaoTool.exe'
 ```
 
 工作台启动时会设置 `LVDAO_LOCAL_NO_UPDATE=1`，避免旧版工具在打开时自动拉起更新程序。
@@ -38,7 +38,7 @@ Start-Process 'VioletToolBox\bin\Debug\net8.0-windows\win-x64\VioletToolBox.exe'
 
 ## 绿色版
 
-发布目录 `dist/Lvdao-Tool/` 可直接拷贝运行，`VioletToolBox.exe` 是 self-contained .NET 8 单文件，其余是运行期资源：
+发布目录 `dist/Lvdao-Tool/` 可直接拷贝运行，`LvdaoTool.exe` 是 self-contained .NET 8 单文件，其余是运行期资源：
 
 - `drivers/oneplus13/`：随包 ADB 驱动
 - `Data/curated-projects.json`：精选项目清单
