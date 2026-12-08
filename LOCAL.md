@@ -60,6 +60,9 @@ Start-Process 'VioletToolBox\bin\Debug\net8.0-windows\win-x64\LvdaoTool.exe'
 bash build.sh --config config.local.sh
 ```
 
+构建产物按 `release\out\<时间戳>-<驱动短哈希>\` 归档：可直接刷的 `boot` / `AK3` / `ZRAM` / 管理器 APK
+在包根目录，`Image`、`config`、`vmlinux.symvers`、`SHA256SUMS` 在 `other\`。`BUILD_TIME` 默认 `auto`。
+
 因此原配置里的源码锁、并发、ZRAM 容量、签名等参数都会保留。`--dry-run` 只打印计划，不会编译。
 
 ## 门禁

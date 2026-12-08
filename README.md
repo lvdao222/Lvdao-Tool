@@ -22,6 +22,8 @@
 - `内核工坊`：先确认工程目录，再勾选配置生成 `config.local.sh` 覆盖层并调用原 `build.sh`。
   编译需要配合 [lvdao222/oneplus13-a17-kernel-docs](https://github.com/lvdao222/oneplus13-a17-kernel-docs)
   的文档与补丁；那个仓库**不是可直接 fork 编译的源码树**，需自行准备内核源码、toolchain 与 `build.sh`。
+  构建产物按 `release\out\<时间戳>-<驱动短哈希>\` 归档，可直接刷的 `boot` / `AK3` / `ZRAM` /
+  管理器 APK 在包根目录，`Image`、`config`、`vmlinux.symvers`、校验和在 `other\`。
 - `设备`：设备信息、快捷重启、更多重启指令、工具自检。
 - `可视刷写`：分区表、备份/刷写、OFP/OTA/payload 解包、欧加线刷计划。
 - `文档`：**只索引你自己选择的本地 Markdown 目录**，仓库不附带任何文档。

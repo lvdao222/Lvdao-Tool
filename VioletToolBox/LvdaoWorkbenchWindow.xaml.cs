@@ -124,7 +124,14 @@ namespace WpfApp1
             LoadToolkit();
             LoadDocuments();
             LoadConfigIntoUi();
-            LoadArtifacts();
+            try
+            {
+                LoadArtifacts();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"加载产物失败：{ex}");
+            }
 
             NavList.SelectedIndex = 0;
             Loaded += async (_, _) => await RefreshOverviewAsync();
@@ -1081,18 +1088,33 @@ namespace WpfApp1
             if (!Directory.Exists(_settings.OutputDirectory))
                 return;
 
-            var files = new DirectoryInfo(_settings.OutputDirectory)
-                .GetFiles()
-                .Where(f => f.Name.EndsWith(".img", StringComparison.OrdinalIgnoreCase)
-                         || f.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(f => f.LastWriteTime)
-                .Take(30);
+            var root = new DirectoryInfo(_settings.OutputDirectory);
+            var files = new List<FileInfo>();
+            try
+            {
+                files.AddRange(root.GetFiles("*", SearchOption.TopDirectoryOnly));
+                foreach (var package in root.EnumerateDirectories()
+                             .Where(d => Regex.IsMatch(d.Name, @"^\d{8}-\d{4}-[0-9a-fA-F]{7,40}$")))
+                {
+                    files.AddRange(package.GetFiles("*", SearchOption.TopDirectoryOnly));
+                }
+            }
+            catch
+            {
+            }
 
-            foreach (var file in files)
+            var latest = files
+                .Where(f => f.Name.EndsWith(".img", StringComparison.OrdinalIgnoreCase)
+                         || f.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)
+                         || f.Name.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(f => f.LastWriteTime)
+                .Take(40);
+
+            foreach (var file in latest)
             {
                 _artifacts.Add(new LvdaoArtifact
                 {
-                    Name = file.Name,
+                    Name = Path.GetRelativePath(root.FullName, file.FullName),
                     FullPath = file.FullName,
                     Size = $"{file.Length / 1024d / 1024d:F1} MB",
                     Time = file.LastWriteTime.ToString("MM-dd HH:mm")
