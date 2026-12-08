@@ -2067,7 +2067,7 @@ namespace WpfApp1
                     : device.Slot.TrimStart('_').ToLowerInvariant();
                 if (device.Mode is "fastboot" or "fastbootd")
                 {
-                    var passedFastboot = device.Codename.Contains("sun", StringComparison.OrdinalIgnoreCase)
+                    var passedFastboot = LvdaoDeviceProbe.IsSupportedCodename(device.Codename)
                                          || device.Model.Contains("CPH2653", StringComparison.OrdinalIgnoreCase);
                     return new LvdaoVisualFlashTarget(
                         passedFastboot,
@@ -2090,7 +2090,7 @@ namespace WpfApp1
                 }
 
                 var passed = device.Model.Equals("CPH2653", StringComparison.OrdinalIgnoreCase)
-                             && device.Codename.Equals("sun", StringComparison.OrdinalIgnoreCase);
+                             && LvdaoDeviceProbe.IsSupportedCodename(device.Codename);
                 return new LvdaoVisualFlashTarget(
                     passed,
                     passed
@@ -2110,7 +2110,7 @@ namespace WpfApp1
                 var product = await LvdaoFastboot.GetVarAsync(fastboot, "product");
                 var isUserspace = await LvdaoFastboot.IsUserspaceAsync(fastboot);
                 var slot = await LvdaoFastboot.GetVarAsync(fastboot, "current-slot");
-                var passed = product.Contains("sun", StringComparison.OrdinalIgnoreCase)
+                var passed = LvdaoDeviceProbe.IsSupportedCodename(product)
                              || product.Contains("CPH2653", StringComparison.OrdinalIgnoreCase);
                 return new LvdaoVisualFlashTarget(
                     passed,

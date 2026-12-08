@@ -1681,6 +1681,11 @@ namespace WpfApp1
         private const string FirmwarePrefix = "CPH2653_17.";
         private static readonly SemaphoreSlim ProbeLock = new(1, 1);
 
+        public static bool IsSupportedCodename(string? codename) =>
+            !string.IsNullOrWhiteSpace(codename)
+            && (codename.Equals("sun", StringComparison.OrdinalIgnoreCase)
+                || codename.Equals("dodge", StringComparison.OrdinalIgnoreCase));
+
         public static async Task<LvdaoDeviceInfo> ProbeAsync()
         {
             await ProbeLock.WaitAsync();
@@ -1761,6 +1766,7 @@ namespace WpfApp1
                 var secure = vars.GetValueOrDefault("secure", "");
                 var model = product.StartsWith("CPH", StringComparison.OrdinalIgnoreCase)
                     ? product
+                    : IsSupportedCodename(product) ? "CPH2653"
                     : string.IsNullOrWhiteSpace(variant) ? product : variant;
                 var codename = product;
                 if (string.IsNullOrWhiteSpace(codename))
@@ -1796,7 +1802,7 @@ namespace WpfApp1
 
             if (device.Mode is "fastboot" or "fastbootd")
             {
-                var looksRight = device.Codename.Contains("sun", StringComparison.OrdinalIgnoreCase)
+                var looksRight = IsSupportedCodename(device.Codename)
                     || device.Model.Contains("CPH2653", StringComparison.OrdinalIgnoreCase);
                 return looksRight
                     ? new LvdaoGateResult(true,
@@ -1810,8 +1816,8 @@ namespace WpfApp1
 
             if (!string.Equals(device.Model, "CPH2653", StringComparison.OrdinalIgnoreCase))
                 return new LvdaoGateResult(false, $"型号是 {device.Model}，不是 CPH2653");
-            if (!string.Equals(device.Codename, "sun", StringComparison.OrdinalIgnoreCase))
-                return new LvdaoGateResult(false, $"代号是 {device.Codename}，不是 sun");
+            if (!IsSupportedCodename(device.Codename))
+                return new LvdaoGateResult(false, $"代号是 {device.Codename}，不是 sun / dodge");
 
             var expected = expectedOosVersion?.Trim().TrimStart('v', 'V') ?? string.Empty;
             var actual = ExtractOosVersion(device.Firmware);
