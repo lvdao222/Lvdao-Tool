@@ -818,6 +818,7 @@
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
                                         <TextBlock Text="工程根目录" VerticalAlignment="Center" Style="{StaticResource LvdaoCaptionStyle}" />
                                         <TextBox x:Name="ProjectRootBox" Grid.Column="1" Style="{StaticResource LvdaoTextBoxStyle}" />
@@ -829,7 +830,23 @@
                                         <TextBox x:Name="WslDistroBox" Grid.Row="3" Grid.Column="1" Margin="0,10,0,0" Style="{StaticResource LvdaoTextBoxStyle}" />
                                         <TextBlock Grid.Row="4" Text="固件目录" Margin="0,10,0,0" VerticalAlignment="Center" Style="{StaticResource LvdaoCaptionStyle}" />
                                         <TextBox x:Name="FirmwareDirBox" Grid.Row="4" Grid.Column="1" Margin="0,10,0,0" Style="{StaticResource LvdaoTextBoxStyle}" />
+                                        <TextBlock Grid.Row="5" Text="内核原厂镜像目录" Margin="0,10,0,0" VerticalAlignment="Center" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <Grid Grid.Row="5" Grid.Column="1" Margin="0,10,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="StockImagesDirBox" Style="{StaticResource LvdaoTextBoxStyle}"
+                                                     TextChanged="StockImagesDirBox_TextChanged" />
+                                            <Button Grid.Column="1" Content="选择目录" Margin="8,0,0,0"
+                                                    Style="{StaticResource LvdaoGhostButtonStyle}"
+                                                    Click="ChooseStockImagesDir_Click" />
+                                        </Grid>
                                     </Grid>
+                                    <TextBlock x:Name="StockImagesHint"
+                                               Text="填包含 images 的上级目录（例如 D:\OOS\17.0.0.102），雫会自动找 boot.img；留空则沿用 config.sh。"
+                                               TextWrapping="Wrap" Margin="0,8,0,0"
+                                               Style="{StaticResource LvdaoCaptionStyle}" />
                                     <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                                         <Button Content="保存设置" Style="{StaticResource LvdaoPrimaryButtonStyle}"
                                                 Click="SaveSettings_Click" />
@@ -1241,6 +1258,7 @@
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
                                 <Border Style="{StaticResource LvdaoCardStyle}">
                                     <StackPanel>
@@ -1390,6 +1408,27 @@
                                     </DockPanel>
                                     </Border>
                                 </Grid>
+                                <Border Grid.Row="2" Margin="0,12,0,0" Style="{StaticResource LvdaoCardStyle}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="线刷进度" VerticalAlignment="Center"
+                                                   Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                        <ProgressBar x:Name="VisualFlashProgressBar" Grid.Column="1"
+                                                     Height="10" Margin="16,0" Minimum="0" Maximum="100" Value="0"
+                                                     VerticalAlignment="Center"
+                                                     Foreground="{StaticResource LvdaoAccentDeepBrush}"
+                                                     Background="{StaticResource LvdaoAccentSoftBrush}"
+                                                     BorderThickness="0" />
+                                        <TextBlock x:Name="VisualFlashProgressText" Grid.Column="2"
+                                                   Text="等待开始" VerticalAlignment="Center"
+                                                   MinWidth="210" TextAlignment="Right"
+                                                   Style="{StaticResource LvdaoCaptionStyle}" />
+                                    </Grid>
+                                </Border>
                             </Grid>
                         </TabItem>
                         <TabItem Header="设备工具">

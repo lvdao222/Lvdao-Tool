@@ -29,9 +29,47 @@ public partial class LvdaoWorkbenchWindow
             if (!device.IsOnline)
             {
                 fields.Add(new LvdaoDeviceField("设备状态", "还没连上"));
-                fields.Add(new LvdaoDeviceField("提示", "插好数据线，确认 USB 调试开着，并授权本机"));
+                fields.Add(new LvdaoDeviceField("连接类型", LvdaoDeviceProbe.DescribeMode(device.Mode)));
+                if (!string.IsNullOrWhiteSpace(device.Serial))
+                    fields.Add(new LvdaoDeviceField("设备序列号", device.Serial));
+                var hint = device.Mode switch
+                {
+                    "unauthorized" => "手机上点「允许 USB 调试」，再回来刷新",
+                    "offline" => "设备离线了，换根线或重新插拔，再刷新 ADB",
+                    "authorizing" => "正在授权，等几秒再刷新",
+                    _ => "插好数据线；系统、Recovery、Fastboot 都可以识别"
+                };
+                fields.Add(new LvdaoDeviceField("提示", hint));
                 DeviceInfoList.ItemsSource = fields;
-                DeviceInfoHint.Text = "没找到 ADB 设备";
+                DeviceInfoHint.Text = device.Mode == "none"
+                    ? "未检测到设备喵"
+                    : $"{LvdaoDeviceProbe.DescribeMode(device.Mode)}，还没握手成功";
+                return;
+            }
+
+            if (device.Mode is "fastboot" or "fastbootd" or "sideload")
+            {
+                fields.Add(new LvdaoDeviceField("设备状态", "已连接"));
+                fields.Add(new LvdaoDeviceField("连接类型", LvdaoDeviceProbe.DescribeMode(device.Mode)));
+                fields.Add(new LvdaoDeviceField("设备序列号", device.Serial));
+                fields.Add(new LvdaoDeviceField("设备型号", string.IsNullOrWhiteSpace(device.Model) ? "--" : device.Model));
+                fields.Add(new LvdaoDeviceField("设备代号", string.IsNullOrWhiteSpace(device.Codename) ? "--" : device.Codename));
+                fields.Add(new LvdaoDeviceField("当前槽位",
+                    device.Slot is "a" or "b" ? $"{device.Slot.ToUpperInvariant()} 槽位"
+                    : device.Slot.EndsWith("_a", StringComparison.OrdinalIgnoreCase) ? "A 槽位"
+                    : device.Slot.EndsWith("_b", StringComparison.OrdinalIgnoreCase) ? "B 槽位"
+                    : "--"));
+                fields.Add(new LvdaoDeviceField("解锁状态", device.BootloaderState switch
+                {
+                    "unlocked" => "已解锁",
+                    "locked" => "未解锁",
+                    _ => "--"
+                }));
+                fields.Add(new LvdaoDeviceField("提示", device.Mode == "sideload"
+                    ? "Sideload 只能推包；型号和固件要回系统确认"
+                    : "该模式读不到 Android 属性；回到系统后再看固件与 Root"));
+                DeviceInfoList.ItemsSource = fields;
+                DeviceInfoHint.Text = $"读到 {fields.Count} 项 · {LvdaoDeviceProbe.DescribeMode(device.Mode)} · {DateTime.Now:HH:mm:ss}";
                 return;
             }
 
@@ -63,7 +101,7 @@ public partial class LvdaoWorkbenchWindow
                 : "--";
 
             fields.Add(new LvdaoDeviceField("设备状态", "已连接"));
-            fields.Add(new LvdaoDeviceField("连接类型", "系统（ADB）"));
+            fields.Add(new LvdaoDeviceField("连接类型", LvdaoDeviceProbe.DescribeMode(device.Mode)));
             fields.Add(new LvdaoDeviceField("设备序列号", serial));
             fields.Add(new LvdaoDeviceField("设备名称", props.GetValueOrDefault("ro.product.model", device.Model)));
             fields.Add(new LvdaoDeviceField("设备代号", props.GetValueOrDefault("ro.product.board", device.Codename)));

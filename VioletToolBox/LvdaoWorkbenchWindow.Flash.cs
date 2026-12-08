@@ -990,6 +990,7 @@ namespace WpfApp1
                     item.Status = "计划";
                     AppendVisualFlashLog($"fastboot flash {item.Target} \"{item.ImagePath}\"");
                 }
+                SetVisualFlashProgress(0, $"dry-run · {selected.Count} 项命令 · 不实际刷写");
                 StatusText.Text = "dry-run 计划生成好了";
                 return;
             }
@@ -1012,6 +1013,7 @@ namespace WpfApp1
             _visualFlashCts = new CancellationTokenSource();
             var ct = _visualFlashCts.Token;
             SetVisualFlashBusy(true, "雫正在准备 Fastboot…");
+            SetVisualFlashProgress(0, $"准备中 · 0/{selected.Count}");
             var anyLogical = selected.Any(p => p.IsLogical);
             var target = await EnsureFastbootAsync(anyLogical);
             if (target == null)
@@ -1042,10 +1044,14 @@ namespace WpfApp1
             }
 
             var failed = false;
+            var completedCount = 0;
+            var total = selected.Count;
             try
             {
-                foreach (var item in selected)
+                for (var i = 0; i < total; i++)
                 {
+                    var index = i;
+                    var item = selected[index];
                     if (ct.IsCancellationRequested)
                     {
                         AppendVisualFlashLog("收到停止请求，剩下的分区不刷了。");
@@ -1054,21 +1060,30 @@ namespace WpfApp1
 
                     item.Status = "刷写中";
                     StatusText.Text = $"正在刷写 {item.Target}…";
+                    UpdateVisualFlashProgress(index, total, item.Target, "准备刷写", 0.02);
                     AppendVisualFlashLog($"fastboot -s {target.Serial} flash {item.Target} \"{item.ImagePath}\"");
                     var result = await LvdaoFastboot.RunAsync(
                         target.Serial,
                         new[] { "flash", item.Target, item.ImagePath },
-                        line => AppendVisualFlashLog(line),
+                        line =>
+                        {
+                            AppendVisualFlashLog(line);
+                            TrackVisualFlashOutput(index, total, item.Target, line);
+                        },
                         CancellationToken.None);
                     if (result.ExitCode != 0)
                     {
                         item.Status = "失败";
                         failed = true;
                         AppendVisualFlashLog($"刷写 {item.Target} 失败，退出码 {result.ExitCode}。");
+                        SetVisualFlashProgress(VisualFlashProgressBar.Value,
+                            $"失败 · {index + 1}/{total} · {item.Target} · 停在 {VisualFlashProgressBar.Value:0}%");
                         break;
                     }
 
                     item.Status = "完成";
+                    completedCount++;
+                    UpdateVisualFlashProgress(index + 1, total, item.Target, "完成", 0);
                     AppendVisualFlashLog($"刷写 {item.Target} 完成。");
                 }
 
@@ -1078,11 +1093,27 @@ namespace WpfApp1
                     await LvdaoFastboot.RunAsync(target.Serial, new[] { "reboot" }, line => AppendVisualFlashLog(line), CancellationToken.None);
                 }
 
-                StatusText.Text = failed ? "刷写失败" : ct.IsCancellationRequested ? "刷写停下来了" : "刷写完成";
+                if (failed)
+                {
+                    StatusText.Text = "刷写失败";
+                }
+                else if (ct.IsCancellationRequested)
+                {
+                    SetVisualFlashProgress(VisualFlashProgressBar.Value, $"已停止 · {completedCount}/{total}");
+                    StatusText.Text = "刷写停下来了";
+                }
+                else
+                {
+                    SetVisualFlashProgress(100, $"全部完成 · {total}/{total}");
+                    StatusText.Text = "刷写完成";
+                }
+
             }
             catch (Exception ex)
             {
                 AppendVisualFlashLog($"刷写异常：{ex.Message}");
+                SetVisualFlashProgress(VisualFlashProgressBar.Value,
+                    $"异常 · 停在 {VisualFlashProgressBar.Value:0}%");
                 StatusText.Text = "刷写异常";
             }
             finally
@@ -1159,60 +1190,97 @@ namespace WpfApp1
             StatusText.Text = status;
         }
 
-        private void AppendVisualFlashLog(string? line)
+        private void SetVisualFlashProgress(double value, string text)
+        {
+            if (!Dispatcher.CheckAccess())
+            {
+                Dispatcher.BeginInvoke(new Action(() => SetVisualFlashProgress(value, text)));
+                return;
+            }
+            VisualFlashProgressBar.Value = Math.Clamp(value, 0, 100);
+            VisualFlashProgressText.Text = text;
+        }
+
+        private void UpdateVisualFlashProgress(int completed, int total, string target, string phase, double fraction)
+        {
+            var value = total <= 0 ? 0 : Math.Clamp((completed + fraction) / total * 100, 0, 100);
+            var current = Math.Clamp(completed + 1, 1, Math.Max(total, 1));
+            SetVisualFlashProgress(value, $"{current}/{total} · {target} · {phase} · {value:0}%");
+        }
+
+        private void TrackVisualFlashOutput(int index, int total, string target, string? line)
         {
             if (string.IsNullOrWhiteSpace(line))
                 return;
-            if (!Dispatcher.CheckAccess())
-            {
-                Dispatcher.BeginInvoke(new Action(() => AppendVisualFlashLog(line)));
-                return;
-            }
-            _flashLog.AppendLine(line);
-            VisualFlashLogBox.Text = _flashLog.ToString();
-            VisualFlashLogBox.ScrollToEnd();
+            if (line.Contains("Sending '", StringComparison.OrdinalIgnoreCase))
+                UpdateVisualFlashProgress(index, total, target, "发送镜像", 0.3);
+            else if (line.Contains("Writing '", StringComparison.OrdinalIgnoreCase))
+                UpdateVisualFlashProgress(index, total, target, "写入分区", 0.7);
+            else if (line.Contains("Finished", StringComparison.OrdinalIgnoreCase))
+                UpdateVisualFlashProgress(index + 1, total, target, "完成", 0);
+        }
+
+        private void AppendVisualFlashLog(string? line)
+        {
+            AppendLogLine(VisualFlashLogBox, _flashLog, line);
         }
 
         private void AppendPartitionLog(string? line)
         {
-            if (string.IsNullOrWhiteSpace(line))
-                return;
-            if (!Dispatcher.CheckAccess())
-            {
-                Dispatcher.BeginInvoke(new Action(() => AppendPartitionLog(line)));
-                return;
-            }
-            _partitionLog.AppendLine(line);
-            PartitionLogBox.Text = _partitionLog.ToString();
-            PartitionLogBox.ScrollToEnd();
+            AppendLogLine(PartitionLogBox, _partitionLog, line);
         }
 
         private void AppendFileLog(string? line)
         {
-            if (string.IsNullOrWhiteSpace(line))
-                return;
-            if (!Dispatcher.CheckAccess())
-            {
-                Dispatcher.BeginInvoke(new Action(() => AppendFileLog(line)));
-                return;
-            }
-            _fileLog.AppendLine(line);
-            FileTransferLogBox.Text = _fileLog.ToString();
-            FileTransferLogBox.ScrollToEnd();
+            AppendLogLine(FileTransferLogBox, _fileLog, line);
         }
 
         private void AppendToolLog(string? line)
         {
+            AppendLogLine(ToolOutputBox, _toolLog, line);
+        }
+
+        private static void AppendLogLine(System.Windows.Controls.TextBox box, StringBuilder buffer, string? line)
+        {
             if (string.IsNullOrWhiteSpace(line))
                 return;
-            if (!Dispatcher.CheckAccess())
+            if (!box.Dispatcher.CheckAccess())
             {
-                Dispatcher.BeginInvoke(new Action(() => AppendToolLog(line)));
+                box.Dispatcher.BeginInvoke(new Action(() => AppendLogLine(box, buffer, line)));
                 return;
             }
-            _toolLog.AppendLine(line);
-            ToolOutputBox.Text = _toolLog.ToString();
-            ToolOutputBox.ScrollToEnd();
+
+            var follow = box.VerticalOffset + box.ViewportHeight >= box.ExtentHeight - 12;
+            var offset = box.VerticalOffset;
+            buffer.AppendLine(line);
+
+            if (buffer.Length > 240_000)
+            {
+                var text = buffer.ToString();
+                var cut = text.IndexOf('\n', Math.Max(0, text.Length - 160_000));
+                if (cut > 0)
+                {
+                    text = text[(cut + 1)..];
+                    buffer.Clear().Append(text);
+                }
+                box.Text = buffer.ToString();
+                if (follow)
+                    box.ScrollToEnd();
+                else
+                    box.Dispatcher.BeginInvoke(new Action(() =>
+                        box.ScrollToVerticalOffset(Math.Min(offset, box.ExtentHeight))),
+                        System.Windows.Threading.DispatcherPriority.Background);
+                return;
+            }
+
+            box.AppendText(line + Environment.NewLine);
+            box.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (follow)
+                    box.ScrollToEnd();
+                else
+                    box.ScrollToVerticalOffset(Math.Min(offset, box.ExtentHeight));
+            }), System.Windows.Threading.DispatcherPriority.Background);
         }
 
         private async void FastbootVars_Click(object sender, RoutedEventArgs e) =>
@@ -1704,7 +1772,7 @@ namespace WpfApp1
                 return;
             }
 
-            AppendToolLog("没找到 ADB 或 Fastboot 设备。");
+            AppendToolLog("未检测到设备喵。");
         }
 
         private void BrowseSuperMergeDir_Click(object sender, RoutedEventArgs e)
@@ -1994,14 +2062,40 @@ namespace WpfApp1
             var device = await LvdaoDeviceProbe.ProbeAsync();
             if (device.IsOnline)
             {
-                var passed = device.Model.Equals("CPH2653", StringComparison.OrdinalIgnoreCase)
-                             && device.Codename.Equals("sun", StringComparison.OrdinalIgnoreCase);
                 var slot = string.IsNullOrWhiteSpace(device.Slot)
                     ? "a"
                     : device.Slot.TrimStart('_').ToLowerInvariant();
+                if (device.Mode is "fastboot" or "fastbootd")
+                {
+                    var passedFastboot = device.Codename.Contains("sun", StringComparison.OrdinalIgnoreCase)
+                                         || device.Model.Contains("CPH2653", StringComparison.OrdinalIgnoreCase);
+                    return new LvdaoVisualFlashTarget(
+                        passedFastboot,
+                        passedFastboot
+                            ? $"{LvdaoDeviceProbe.DescribeMode(device.Mode)} · product={device.Codename}"
+                            : $"{LvdaoDeviceProbe.DescribeMode(device.Mode)} 读到 {device.Model} / {device.Codename}，对不上",
+                        device.Mode,
+                        device.Serial,
+                        device.Model,
+                        device.Codename,
+                        slot is "a" or "b" ? slot : "a",
+                        device.Mode == "fastbootd");
+                }
+
+                if (device.Mode == "sideload")
+                {
+                    return new LvdaoVisualFlashTarget(false,
+                        "Sideload 模式不能线刷，先退出 Recovery 再进 Fastboot",
+                        "sideload", device.Serial, "", "", "a", false);
+                }
+
+                var passed = device.Model.Equals("CPH2653", StringComparison.OrdinalIgnoreCase)
+                             && device.Codename.Equals("sun", StringComparison.OrdinalIgnoreCase);
                 return new LvdaoVisualFlashTarget(
                     passed,
-                    passed ? $"{device.Model} / {device.Codename}" : $"型号 {device.Model} / 代号 {device.Codename} 对不上",
+                    passed
+                        ? $"{LvdaoDeviceProbe.DescribeMode(device.Mode)} · {device.Model} / {device.Codename}"
+                        : $"{LvdaoDeviceProbe.DescribeMode(device.Mode)} 型号 {device.Model} / 代号 {device.Codename} 对不上",
                     "adb",
                     device.Serial,
                     device.Model,
@@ -2029,7 +2123,7 @@ namespace WpfApp1
                     isUserspace);
             }
 
-            return new LvdaoVisualFlashTarget(false, "未检测到 ADB 或 Fastboot 设备", "none", "", "", "", "a", false);
+            return new LvdaoVisualFlashTarget(false, "未检测到设备喵", "none", "", "", "", "a", false);
         }
     }
 
@@ -2122,7 +2216,9 @@ namespace WpfApp1
             Action<string>? onLine = null,
             CancellationToken ct = default)
         {
-            var fastboot = Find() ?? "fastboot";
+            var fastboot = Find();
+            if (fastboot == null)
+                return Task.FromResult((1, string.Empty));
             var list = new List<string>();
             if (!string.IsNullOrWhiteSpace(serial))
             {
@@ -2135,6 +2231,8 @@ namespace WpfApp1
 
         public static async Task<IReadOnlyList<string>> DevicesAsync()
         {
+            if (Find() == null)
+                return Array.Empty<string>();
             var result = await RunAsync(null, new[] { "devices" });
             return Regex.Matches(result.Output, @"^\s*(?<serial>\S+)\s+fastboot\s*$",
                     RegexOptions.Multiline | RegexOptions.IgnoreCase)
@@ -2149,6 +2247,25 @@ namespace WpfApp1
         {
             var devices = await DevicesAsync();
             return devices.FirstOrDefault();
+        }
+
+        public static async Task<Dictionary<string, string>> GetAllVarsAsync(string? serial)
+        {
+            var result = await RunAsync(serial, new[] { "getvar", "all" });
+            var vars = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var raw in result.Output.Replace("\r", "").Split('\n'))
+            {
+                var match = Regex.Match(raw,
+                    @"^\s*(?:\(bootloader\)\s*)?([A-Za-z0-9_.\-]+)\s*:\s*(.*)$");
+                if (!match.Success)
+                    continue;
+                var key = match.Groups[1].Value.Trim();
+                var value = match.Groups[2].Value.Trim();
+                if (key.Length == 0 || value.StartsWith("not found", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                vars.TryAdd(key, value);
+            }
+            return vars;
         }
 
         public static async Task<string> GetVarAsync(string? serial, string name)

@@ -226,17 +226,24 @@ namespace WpfApp1
             var identity = await LvdaoDeviceProbe.ProbeIdentityAsync(device);
 
             SidebarDeviceText.Text = device.IsOnline
-                ? $"{device.Model} · {device.Mode}"
+                ? $"{device.Model} · {LvdaoDeviceProbe.DescribeMode(device.Mode)}"
                 : "还没连上";
             SidebarKernelText.Text = identity.Summary;
 
             OverviewDeviceName.Text = device.IsOnline
                 ? $"{device.Model} · {device.Codename}"
                 : "没找到设备";
+            var deviceFirmware = string.IsNullOrWhiteSpace(device.Firmware)
+                ? "固件号未读（需回系统确认）"
+                : device.Firmware;
+            var deviceAndroid = string.IsNullOrWhiteSpace(device.AndroidVersion)
+                ? "--"
+                : device.AndroidVersion;
+            var deviceSlot = string.IsNullOrWhiteSpace(device.Slot) ? "--" : device.Slot;
             OverviewDeviceDetail.Text = device.IsOnline
-                ? $"{device.Firmware}\nAndroid {device.AndroidVersion} · 槽位 {device.Slot} · 序列号 {device.Serial}"
+                ? $"{deviceFirmware}\nAndroid {deviceAndroid} · 槽位 {deviceSlot} · 序列号 {device.Serial}"
                 : "插好 USB，确认调试开着哦。";
-            OverviewModeText.Text = device.Mode.ToUpperInvariant();
+            OverviewModeText.Text = LvdaoDeviceProbe.DescribeMode(device.Mode).ToUpperInvariant();
             OverviewGateText.Text = gate.Passed
                 ? $"门禁：通过 · {gate.Reason}"
                 : $"门禁：未通过 · {gate.Reason}";
@@ -277,7 +284,9 @@ namespace WpfApp1
             OutputDirBox.Text = _settings.OutputDirectory;
             WslDistroBox.Text = _settings.WslDistro;
             FirmwareDirBox.Text = _settings.FirmwareDirectory;
+            StockImagesDirBox.Text = _settings.StockImagesParent;
             DocSourceText.Text = _settings.DocsDirectory;
+            UpdateStockImagesHint();
         }
 
         private void SaveSettings_Click(object sender, RoutedEventArgs e)
@@ -287,14 +296,67 @@ namespace WpfApp1
             _settings.OutputDirectory = OutputDirBox.Text.Trim();
             _settings.WslDistro = WslDistroBox.Text.Trim();
             _settings.FirmwareDirectory = FirmwareDirBox.Text.Trim();
+            _settings.StockImagesParent = StockImagesDirBox.Text.Trim();
             _settings.Save();
             LoadLocalFirmwareLibrary();
             DocSourceText.Text = _settings.DocsDirectory;
+            UpdateStockImagesHint();
             LoadDocuments();
             LoadArtifacts();
             LoadConfigIntoUi();
             UpdateKernelSetupVisibility();
             StatusText.Text = "设置保存好了～";
+        }
+
+        private void ChooseStockImagesDir_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new OpenFolderDialog
+            {
+                Title = "选择原厂镜像的上级目录",
+                Multiselect = false
+            };
+            if (Directory.Exists(StockImagesDirBox.Text.Trim()))
+                dialog.InitialDirectory = StockImagesDirBox.Text.Trim();
+            if (dialog.ShowDialog(this) == true)
+            {
+                StockImagesDirBox.Text = dialog.FolderName;
+                UpdateStockImagesHint();
+            }
+        }
+
+        private void StockImagesDirBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (!IsLoaded)
+                return;
+            UpdateStockImagesHint();
+            if (!_loadingConfig)
+                UpdateConfigPreview();
+        }
+
+        private void UpdateStockImagesHint()
+        {
+            if (StockImagesHint == null || StockImagesDirBox == null)
+                return;
+
+            var input = StockImagesDirBox.Text.Trim();
+            if (input.Length == 0)
+            {
+                StockImagesHint.Text =
+                    "填包含 images 的上级目录（例如 D:\\OOS\\17.0.0.102），雫会自动找 boot.img；留空则沿用 config.sh。";
+                StockImagesHint.Foreground = (WpfBrush)FindResource("LvdaoTextSecondaryBrush");
+                return;
+            }
+
+            var stock = LvdaoStockImages.Resolve(input);
+            if (stock == null)
+            {
+                StockImagesHint.Text = $"没在 {input} 下找到 images\\boot.img；可以再往上一层选固件根目录。";
+                StockImagesHint.Foreground = (WpfBrush)FindResource("LvdaoDangerBrush");
+                return;
+            }
+
+            StockImagesHint.Text = $"已识别：{stock.ImagesDirectory}\\boot.img\n构建时自动写入 STOCK_BOOT / STOCK_IMAGES";
+            StockImagesHint.Foreground = (WpfBrush)FindResource("LvdaoSuccessBrush");
         }
 
         private void LoadConfigIntoUi()
@@ -391,6 +453,16 @@ namespace WpfApp1
             foreach (var field in _allConfigFields)
                 overlay.Values[field.Key] = field.Value;
 
+            var stockInput = StockImagesDirBox?.Text.Trim();
+            if (string.IsNullOrWhiteSpace(stockInput))
+                stockInput = _settings.StockImagesParent;
+            var stock = LvdaoStockImages.Resolve(stockInput);
+            if (stock != null)
+            {
+                overlay.Values["STOCK_BOOT"] = LvdaoPaths.ToWslPath(stock.BootImage);
+                overlay.Values["STOCK_IMAGES"] = LvdaoPaths.ToWslPath(stock.ImagesDirectory);
+            }
+
             return overlay;
         }
 
@@ -486,9 +558,7 @@ namespace WpfApp1
                 ToggleField("MAKE_BOOT_IMG", "打包 boot.img"),
                 ToggleField("KEEP_BUILD_LOG", "保留构建日志"),
                 TextField("WORK_DIR", "WSL 工作目录"),
-                TextField("OUTPUT_DIR", "WSL 输出目录"),
-                TextField("STOCK_BOOT", "原厂 boot 路径"),
-                TextField("STOCK_IMAGES", "原厂 images 目录")
+                TextField("OUTPUT_DIR", "WSL 输出目录")
             });
 
             _allConfigFields.AddRange(_manifestFields);
@@ -682,9 +752,7 @@ namespace WpfApp1
                 return;
             Dispatcher.Invoke(() =>
             {
-                _buildLog.AppendLine(line);
-                ConfigPreviewBox.Text = _buildLog.ToString();
-                ConfigPreviewBox.ScrollToEnd();
+                AppendLogLine(ConfigPreviewBox, _buildLog, line);
 
                 var match = BuildStepProgressRegex.Match(line);
                 if (match.Success
@@ -1423,6 +1491,7 @@ namespace WpfApp1
         public string OutputDirectory { get; set; } = "";
         public string WslDistro { get; set; } = "Ubuntu-24.04";
         public string FirmwareDirectory { get; set; } = "";
+        public string StockImagesParent { get; set; } = "";
         public string DocsRoot { get; set; } = "";
         public string DocsDirectory => DocsRoot;
 
@@ -1608,34 +1677,125 @@ namespace WpfApp1
         private static async Task<LvdaoDeviceInfo> ProbeCoreAsync()
         {
             var adb = LvdaoShell.FindTool("adb");
-            if (adb == null)
-                return new LvdaoDeviceInfo(false, "none", "", "", "", "", "", "", "");
+            if (adb != null)
+            {
+                var devices = await LvdaoShell.RunAsync(adb, "devices -l");
+                var lines = devices.Split('\n')
+                    .Select(l => l.Trim())
+                    .Where(l => l.Length > 0 && !l.StartsWith("List of devices", StringComparison.OrdinalIgnoreCase))
+                    .ToList();
 
-            var devices = await LvdaoShell.RunAsync(adb, "devices -l");
-            var line = devices.Split('\n')
-                .Select(l => l.Trim())
-                .FirstOrDefault(l => Regex.IsMatch(l, @"^\S+\s+device(\s|$)"));
-            if (line == null)
-                return new LvdaoDeviceInfo(false, "none", "", "", "", "", "", "", "");
+                var line = lines.FirstOrDefault(l => Regex.IsMatch(l, @"^\S+\s+(device|recovery)(\s|$)"));
+                if (line != null)
+                {
+                    var parts = Regex.Split(line, @"\s+");
+                    var serial = parts[0].Trim();
+                    var adbState = parts[1].Trim();
+                    var props = await ReadPropsAsync(serial);
+                    var model = props.GetValueOrDefault("ro.product.model", "");
+                    var codename = props.GetValueOrDefault("ro.product.board", "");
+                    if (string.IsNullOrWhiteSpace(codename))
+                        codename = props.GetValueOrDefault("ro.product.device", "");
+                    var firmware = props.GetValueOrDefault("ro.build.display.id", "");
+                    var android = props.GetValueOrDefault("ro.build.version.release", "");
+                    var slot = props.GetValueOrDefault("ro.boot.slot_suffix", "");
+                    var boot = props.GetValueOrDefault("ro.boot.verifiedbootstate", "");
+                    var bootmode = props.GetValueOrDefault("ro.bootmode", "");
+                    if (string.IsNullOrWhiteSpace(bootmode))
+                        bootmode = props.GetValueOrDefault("ro.boot.mode", "");
+                    var bootCompleted = props.GetValueOrDefault("sys.boot_completed", "");
+                    var inRecovery = adbState.Equals("recovery", StringComparison.OrdinalIgnoreCase)
+                        || bootmode.Contains("recovery", StringComparison.OrdinalIgnoreCase)
+                        || (bootCompleted != "1" && firmware.Contains("recovery", StringComparison.OrdinalIgnoreCase));
+                    return new LvdaoDeviceInfo(true, inRecovery ? "recovery" : "adb", serial,
+                        model, codename, firmware, android, slot, boot);
+                }
 
-            var parts = Regex.Split(line, @"\s+");
-            var serial = parts[0].Trim();
-            var props = await ReadPropsAsync(serial);
-            var model = props.GetValueOrDefault("ro.product.model", "");
-            var codename = props.GetValueOrDefault("ro.product.board", "");
-            if (string.IsNullOrWhiteSpace(codename))
-                codename = props.GetValueOrDefault("ro.product.device", "");
-            var firmware = props.GetValueOrDefault("ro.build.display.id", "");
-            var android = props.GetValueOrDefault("ro.build.version.release", "");
-            var slot = props.GetValueOrDefault("ro.boot.slot_suffix", "");
-            var boot = props.GetValueOrDefault("ro.boot.verifiedbootstate", "");
-            return new LvdaoDeviceInfo(true, "adb", serial, model, codename, firmware, android, slot, boot);
+                var sideload = lines.FirstOrDefault(l => Regex.IsMatch(l, @"^\S+\s+sideload(\s|$)"));
+                if (sideload != null)
+                {
+                    var serial = Regex.Split(sideload, @"\s+")[0].Trim();
+                    return new LvdaoDeviceInfo(true, "sideload", serial, "", "", "", "", "", "");
+                }
+
+                var pending = lines.FirstOrDefault(l =>
+                    Regex.IsMatch(l, @"^\S+\s+(unauthorized|offline|authorizing|connecting)(\s|$)"));
+                if (pending != null)
+                {
+                    var parts = Regex.Split(pending, @"\s+");
+                    return new LvdaoDeviceInfo(false, parts[1].ToLowerInvariant(), parts[0].Trim(),
+                        "", "", "", "", "", "");
+                }
+            }
+
+            var fastbootDevices = await LvdaoFastboot.DevicesAsync();
+            var fastbootSerial = fastbootDevices.FirstOrDefault();
+            if (fastbootSerial != null)
+            {
+                var vars = await LvdaoFastboot.GetAllVarsAsync(fastbootSerial);
+                var product = vars.GetValueOrDefault("product", "");
+                var variant = vars.GetValueOrDefault("variant", "");
+                var userspace = vars.GetValueOrDefault("is-userspace", "");
+                var slot = vars.GetValueOrDefault("current-slot", "");
+                var unlocked = vars.GetValueOrDefault("unlocked", "");
+                var secure = vars.GetValueOrDefault("secure", "");
+                var model = product.StartsWith("CPH", StringComparison.OrdinalIgnoreCase)
+                    ? product
+                    : string.IsNullOrWhiteSpace(variant) ? product : variant;
+                var codename = product;
+                if (string.IsNullOrWhiteSpace(codename))
+                    codename = vars.GetValueOrDefault("ro.product.device", "");
+                var boot = unlocked.Equals("yes", StringComparison.OrdinalIgnoreCase) ? "unlocked"
+                    : unlocked.Equals("no", StringComparison.OrdinalIgnoreCase) ? "locked"
+                    : secure.Equals("yes", StringComparison.OrdinalIgnoreCase) ? "locked"
+                    : secure.Equals("no", StringComparison.OrdinalIgnoreCase) ? "unlocked"
+                    : "";
+                var fastbootMode = userspace.Equals("yes", StringComparison.OrdinalIgnoreCase)
+                    ? "fastbootd"
+                    : "fastboot";
+                return new LvdaoDeviceInfo(true, fastbootMode, fastbootSerial,
+                    model, codename, "", "", slot, boot);
+            }
+
+            return new LvdaoDeviceInfo(false, "none", "", "", "", "", "", "", "");
         }
 
         public static LvdaoGateResult EvaluateGate(LvdaoDeviceInfo device)
         {
             if (!device.IsOnline)
-                return new LvdaoGateResult(false, "没找到 ADB 设备");
+            {
+                var reason = device.Mode switch
+                {
+                    "unauthorized" => "ADB 设备还没授权，先在手机上点允许调试",
+                    "offline" => "ADB 设备离线了，重新插拔数据线试试",
+                    "authorizing" => "ADB 正在授权，稍等几秒再刷新",
+                    _ => "未检测到设备喵"
+                };
+                return new LvdaoGateResult(false, reason);
+            }
+
+            if (device.Mode is "fastboot" or "fastbootd")
+            {
+                var looksRight = device.Codename.Contains("sun", StringComparison.OrdinalIgnoreCase)
+                    || device.Model.Contains("CPH2653", StringComparison.OrdinalIgnoreCase);
+                return looksRight
+                    ? new LvdaoGateResult(true,
+                        $"{device.Mode} 模式 · {device.Model} / {device.Codename} · 固件号需回系统确认")
+                    : new LvdaoGateResult(false,
+                        $"{device.Mode} 模式读到 {device.Model} / {device.Codename}，无法确认是 CPH2653；请回系统核对");
+            }
+
+            if (device.Mode is "sideload")
+                return new LvdaoGateResult(false, "Sideload 模式读不到系统属性；回系统确认型号后再操作");
+
+            if (device.Mode is "recovery")
+            {
+                if (!string.Equals(device.Model, "CPH2653", StringComparison.OrdinalIgnoreCase))
+                    return new LvdaoGateResult(false, $"Recovery 里的型号是 {device.Model}，不是 CPH2653");
+                return new LvdaoGateResult(true,
+                    $"Recovery 模式 · {device.Model} / {device.Codename} · 固件 {device.Firmware}");
+            }
+
             if (!string.Equals(device.Model, "CPH2653", StringComparison.OrdinalIgnoreCase))
                 return new LvdaoGateResult(false, $"型号是 {device.Model}，不是 CPH2653");
             if (!string.Equals(device.Codename, "sun", StringComparison.OrdinalIgnoreCase))
@@ -1644,6 +1804,19 @@ namespace WpfApp1
                 return new LvdaoGateResult(false, $"固件是 {device.Firmware}，不是 CPH2653_17.0.0.102");
             return new LvdaoGateResult(true, $"{device.Model} / {device.Codename} / {device.Firmware}");
         }
+
+        public static string DescribeMode(string mode) => mode switch
+        {
+            "adb" => "系统（ADB）",
+            "recovery" => "Recovery（ADB）",
+            "sideload" => "Recovery（Sideload）",
+            "fastboot" => "Fastboot（Bootloader）",
+            "fastbootd" => "FastbootD（用户空间）",
+            "unauthorized" => "ADB 未授权",
+            "offline" => "ADB 离线",
+            "authorizing" => "ADB 授权中",
+            _ => "未连接"
+        };
 
         public static async Task<LvdaoIdentityResult> ProbeIdentityAsync(LvdaoDeviceInfo device)
         {
@@ -1664,6 +1837,19 @@ namespace WpfApp1
             {
                 return new LvdaoIdentityResult("还没连上", false, "还没读到", 0, "—",
                     new[] { new LvdaoIdentityRow("状态", "还没连上") });
+            }
+
+            if (device.Mode is not ("adb" or "recovery"))
+            {
+                var modeName = DescribeMode(device.Mode);
+                return new LvdaoIdentityResult($"{modeName}，读不到 Root", false, "读不到", 0, "—",
+                    new[]
+                    {
+                        new LvdaoIdentityRow("连接类型", modeName),
+                        new LvdaoIdentityRow("设备", string.IsNullOrWhiteSpace(device.Model) ? device.Serial : device.Model),
+                        new LvdaoIdentityRow("Root", "该模式读不到 /data"),
+                        new LvdaoIdentityRow("固件", "回系统后再确认")
+                    });
             }
 
             var adb = LvdaoShell.FindTool("adb") ?? "adb";
@@ -1741,7 +1927,10 @@ namespace WpfApp1
                 "ro.build.display.id",
                 "ro.build.version.release",
                 "ro.boot.slot_suffix",
-                "ro.boot.verifiedbootstate"
+                "ro.boot.verifiedbootstate",
+                "ro.bootmode",
+                "ro.boot.mode",
+                "sys.boot_completed"
             };
             var command = string.Join("; ", keys.Select(k => $"echo {k}=$(getprop {k})"));
             var output = await LvdaoShell.RunAsync(
@@ -1841,6 +2030,53 @@ namespace WpfApp1
                 return $"/mnt/{char.ToLowerInvariant(normalized[0])}{normalized[2..]}";
             return normalized;
         }
+    }
+
+    public sealed record LvdaoStockImageInfo(string BootImage, string ImagesDirectory);
+
+    public static class LvdaoStockImages
+    {
+        public static LvdaoStockImageInfo? Resolve(string? input)
+        {
+            if (string.IsNullOrWhiteSpace(input))
+                return null;
+
+            var dir = input.Trim().Trim('"');
+            try
+            {
+                if (!Directory.Exists(dir))
+                    return null;
+
+                var direct = Candidates(dir).FirstOrDefault(c => File.Exists(c.BootImage));
+                if (direct != null)
+                    return direct;
+
+                var children = Directory.EnumerateDirectories(dir)
+                    .OrderByDescending(VersionKey)
+                    .ThenByDescending(Directory.GetLastWriteTime);
+                foreach (var child in children)
+                {
+                    var found = Candidates(child).FirstOrDefault(c => File.Exists(c.BootImage));
+                    if (found != null)
+                        return found;
+                }
+            }
+            catch
+            {
+            }
+            return null;
+        }
+
+        private static IEnumerable<LvdaoStockImageInfo> Candidates(string dir)
+        {
+            yield return new LvdaoStockImageInfo(
+                Path.Combine(dir, "images", "boot.img"), Path.Combine(dir, "images"));
+            yield return new LvdaoStockImageInfo(
+                Path.Combine(dir, "boot.img"), dir);
+        }
+
+        private static Version VersionKey(string path) =>
+            Version.TryParse(Path.GetFileName(path), out var version) ? version : new Version(0, 0);
     }
 
     public static class LvdaoMarkdown
