@@ -1146,7 +1146,7 @@ namespace WpfApp1
                         CancellationToken.None);
                 }
             }
-            else if (probe.Mode == "fastboot")
+            else if (probe.Mode is "fastboot" or "fastbootd")
             {
                 if (needFastbootd && !probe.IsUserspace)
                 {
@@ -1753,7 +1753,17 @@ namespace WpfApp1
                 return;
 
             var device = await LvdaoDeviceProbe.ProbeAsync();
-            if (device.IsOnline)
+            if (device.Mode is "fastboot" or "fastbootd")
+            {
+                var args = string.IsNullOrWhiteSpace(target) ? new[] { "reboot" } : new[] { "reboot", target };
+                var result = await LvdaoFastboot.RunAsync(device.Serial, args,
+                    line => AppendToolLog(line), CancellationToken.None);
+                AppendToolLog(result.Output);
+                AppendToolLog($"已请求重启到 {label}。");
+                return;
+            }
+
+            if (device.SupportsAdb)
             {
                 var args = string.IsNullOrWhiteSpace(target) ? new[] { "reboot" } : new[] { "reboot", target };
                 var result = await LvdaoAdb.RunAsync(device.Serial, args, line => AppendToolLog(line), CancellationToken.None);

@@ -75,9 +75,10 @@ namespace WpfApp1
             }
 
             var device = await LvdaoDeviceProbe.ProbeAsync();
-            if (!device.IsOnline)
+            if (!device.SupportsAdb)
             {
-                RomVerdictText.Text = "反回滚要手机开机并连上 ADB。";
+                RomVerdictText.Text =
+                    $"反回滚要系统 ADB；当前是 {LvdaoDeviceProbe.DescribeMode(device.Mode)}。";
                 return;
             }
 
@@ -159,9 +160,10 @@ namespace WpfApp1
             }
 
             var device = await LvdaoDeviceProbe.ProbeAsync();
-            if (!device.IsOnline)
+            if (!device.SupportsAdb)
             {
-                RomVerdictText.Text = "没找到 ADB 设备。";
+                RomVerdictText.Text =
+                    $"这个操作需要系统 ADB；当前是 {LvdaoDeviceProbe.DescribeMode(device.Mode)}。";
                 return;
             }
 
@@ -202,9 +204,10 @@ namespace WpfApp1
         private async void RestoreDebloat_Click(object sender, RoutedEventArgs e)
         {
             var device = await LvdaoDeviceProbe.ProbeAsync();
-            if (!device.IsOnline)
+            if (!device.SupportsAdb)
             {
-                RomVerdictText.Text = "没找到 ADB 设备。";
+                RomVerdictText.Text =
+                    $"这个操作需要系统 ADB；当前是 {LvdaoDeviceProbe.DescribeMode(device.Mode)}。";
                 return;
             }
 
@@ -234,7 +237,35 @@ namespace WpfApp1
         {
             var sb = new StringBuilder();
             var device = await LvdaoDeviceProbe.ProbeAsync();
-            if (device.IsOnline)
+            if (device.Mode is "fastboot" or "fastbootd")
+            {
+                var userspace = device.Mode == "fastbootd";
+                sb.AppendLine(userspace
+                    ? "状态：手机在 FastbootD（Fastboot 用户空间），不是系统。"
+                    : "状态：手机在 Bootloader（Fastboot），不是系统。");
+                sb.AppendLine("下一步：");
+                sb.AppendLine("1. 可以先重启到系统试试。");
+                sb.AppendLine("2. 不行就重启到 recovery。");
+                sb.AppendLine(userspace
+                    ? "3. FastbootD 可以直接刷逻辑分区；物理分区请切回 Bootloader。"
+                    : "3. 最稳的是刷回原厂 boot 或整包。");
+            }
+            else if (device.Mode == "sideload")
+            {
+                sb.AppendLine("状态：手机在 Recovery 的 Sideload 模式。");
+                sb.AppendLine("下一步：");
+                sb.AppendLine("1. 电脑端用 adb sideload 推完整 OTA 包。");
+                sb.AppendLine("2. 推完自动回系统；不行再进 fastboot 刷 boot。");
+            }
+            else if (device.Mode == "recovery")
+            {
+                sb.AppendLine("状态：手机在 Recovery（ADB 可用），不是正常系统。");
+                sb.AppendLine("下一步：");
+                sb.AppendLine("1. 先重启到系统试试。");
+                sb.AppendLine("2. 还卡就清缓存，再不行清数据。");
+                sb.AppendLine("3. 最后再刷回原厂 boot 或整包。");
+            }
+            else if (device.SupportsAdb)
             {
                 var boot = await LvdaoAdb.ShellAsync(device.Serial, "getprop sys.boot_completed");
                 if (boot.Output.Trim() == "1")
@@ -257,7 +288,9 @@ namespace WpfApp1
                 if (fastboot != null)
                 {
                     var userspace = await LvdaoFastboot.IsUserspaceAsync(fastboot);
-                    sb.AppendLine(userspace ? "状态：手机在 FastbootD。" : "状态：手机在 Bootloader。");
+                    sb.AppendLine(userspace
+                        ? "状态：手机在 FastbootD（Fastboot 用户空间）。"
+                        : "状态：手机在 Bootloader（Fastboot）。");
                     sb.AppendLine("下一步：");
                     sb.AppendLine("1. 可以先重启到系统试试。");
                     sb.AppendLine("2. 不行就重启到 recovery。");
@@ -279,9 +312,10 @@ namespace WpfApp1
         private async void CaptureBootLogs_Click(object sender, RoutedEventArgs e)
         {
             var device = await LvdaoDeviceProbe.ProbeAsync();
-            if (!device.IsOnline)
+            if (!device.SupportsAdb)
             {
-                RescueBox.Text = "没找到 ADB 设备，抓不到日志。";
+                RescueBox.Text =
+                    $"当前是 {LvdaoDeviceProbe.DescribeMode(device.Mode)}，抓不到系统日志；先回系统或 Recovery。";
                 return;
             }
 

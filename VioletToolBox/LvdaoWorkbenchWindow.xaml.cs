@@ -1664,7 +1664,10 @@ namespace WpfApp1
         string Firmware,
         string AndroidVersion,
         string Slot,
-        string BootloaderState);
+        string BootloaderState)
+    {
+        public bool SupportsAdb => Mode is "adb" or "recovery";
+    }
 
     public sealed record LvdaoGateResult(bool Passed, string Reason);
 
