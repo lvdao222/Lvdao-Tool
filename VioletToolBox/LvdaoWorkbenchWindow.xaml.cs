@@ -321,6 +321,10 @@ namespace WpfApp1
             BuildTimeBox.Text = values.GetValueOrDefault("BUILD_TIME", "auto");
             BuildUserBox.Text = values.GetValueOrDefault("BUILD_USER_NAME", "lvdao222");
             BuildJobsBox.Text = values.GetValueOrDefault("BUILD_JOBS", "6");
+            var managerOverride = values.GetValueOrDefault("MANAGER_VERSION_OVERRIDE", "");
+            ManagerResignToggle.IsChecked = !string.IsNullOrWhiteSpace(managerOverride);
+            ManagerVersionBox.Text = managerOverride;
+            ManagerVersionBox.IsEnabled = ManagerResignToggle.IsChecked == true;
             _loadingConfig = false;
             UpdateConfigPreview();
         }
@@ -336,7 +340,7 @@ namespace WpfApp1
 
         private LvdaoConfigOverlay BuildOverlay()
         {
-            return new LvdaoConfigOverlay
+            var overlay = new LvdaoConfigOverlay
             {
                 Values =
                 {
@@ -351,11 +355,39 @@ namespace WpfApp1
                     ["FEAT_ZRAM_LZ4KD"] = FeatZramLz4kd.IsChecked == true ? "1" : "0",
                     ["FEAT_ZRAM_LZ4K"] = FeatZramLz4k.IsChecked == true ? "1" : "0",
                     ["KERNEL_SUFFIX"] = KernelSuffixBox.Text.Trim(),
-                    ["BUILD_TIME"] = BuildTimeBox.Text.Trim(),
                     ["BUILD_USER_NAME"] = BuildUserBox.Text.Trim(),
                     ["BUILD_JOBS"] = BuildJobsBox.Text.Trim()
                 }
             };
+
+            var rawTime = BuildTimeBox.Text.Trim();
+            if (rawTime.Length == 0)
+                overlay.Values["BUILD_TIME"] = "auto";
+            else if (rawTime != "-1")
+                overlay.Values["BUILD_TIME"] = rawTime.Equals("F", StringComparison.OrdinalIgnoreCase)
+                    ? DateTime.UtcNow.ToString("yyyyMMdd-HHmm")
+                    : rawTime;
+
+            if (ManagerResignToggle.IsChecked == true)
+            {
+                var version = ManagerVersionBox.Text.Trim();
+                if (version.Length > 0)
+                    overlay.Values["MANAGER_VERSION_OVERRIDE"] = version;
+            }
+            else
+            {
+                overlay.Values["MANAGER_VERSION_OVERRIDE"] = "";
+            }
+
+            return overlay;
+        }
+
+        private void ManagerResign_Changed(object sender, RoutedEventArgs e)
+        {
+            if (ManagerVersionBox != null)
+                ManagerVersionBox.IsEnabled = ManagerResignToggle.IsChecked == true;
+            if (!_loadingConfig)
+                UpdateConfigPreview();
         }
 
         private void UpdateConfigPreview()

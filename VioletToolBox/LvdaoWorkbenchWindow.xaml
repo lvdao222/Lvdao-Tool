@@ -334,12 +334,37 @@
                                         <TextBlock Text="内核后缀" VerticalAlignment="Center" Style="{StaticResource LvdaoCaptionStyle}" />
                                         <TextBox x:Name="KernelSuffixBox" Grid.Column="1" Style="{StaticResource LvdaoTextBoxStyle}" TextChanged="ConfigInput_Changed" />
                                         <TextBlock Grid.Row="1" Text="构建时间" Margin="0,10,0,0" VerticalAlignment="Center" Style="{StaticResource LvdaoCaptionStyle}" />
-                                        <TextBox x:Name="BuildTimeBox" Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" Style="{StaticResource LvdaoTextBoxStyle}" TextChanged="ConfigInput_Changed" />
+                                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,10,0,0">
+                                            <TextBox x:Name="BuildTimeBox" Style="{StaticResource LvdaoTextBoxStyle}" TextChanged="ConfigInput_Changed" />
+                                            <TextBlock Text="F = 使用 UTC 当前时间；-1 = 关闭，沿用 config.sh 里的值"
+                                                       Margin="0,6,0,0" TextWrapping="Wrap"
+                                                       Style="{StaticResource LvdaoCaptionStyle}" />
+                                        </StackPanel>
                                         <TextBlock Grid.Row="2" Text="构建者名" Margin="0,10,0,0" VerticalAlignment="Center" Style="{StaticResource LvdaoCaptionStyle}" />
                                         <TextBox x:Name="BuildUserBox" Grid.Row="2" Grid.Column="1" Margin="0,10,0,0" Style="{StaticResource LvdaoTextBoxStyle}" TextChanged="ConfigInput_Changed" />
                                         <TextBlock Grid.Row="3" Text="编译并发" Margin="0,10,0,0" VerticalAlignment="Center" Style="{StaticResource LvdaoCaptionStyle}" />
                                         <TextBox x:Name="BuildJobsBox" Grid.Row="3" Grid.Column="1" Margin="0,10,0,0" Style="{StaticResource LvdaoTextBoxStyle}" TextChanged="ConfigInput_Changed" />
                                     </Grid>
+                                    <StackPanel Margin="0,18,0,0">
+                                        <TextBlock Text="高级功能" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                        <CheckBox x:Name="ManagerResignToggle" Content="重签管理器（改版本号并重新签名）"
+                                                  Margin="0,10,0,0" Style="{StaticResource LvdaoToggleStyle}"
+                                                  Checked="ManagerResign_Changed" Unchecked="ManagerResign_Changed" />
+                                        <Grid Margin="0,10,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="150" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="管理器版本名" VerticalAlignment="Center"
+                                                       Style="{StaticResource LvdaoCaptionStyle}" />
+                                            <TextBox x:Name="ManagerVersionBox" Grid.Column="1"
+                                                     Style="{StaticResource LvdaoTextBoxStyle}"
+                                                     TextChanged="ConfigInput_Changed" />
+                                        </Grid>
+                                        <TextBlock Text="关闭后直接使用 CI 下载的原始 APK；开启但留空则沿用 config.sh 的值"
+                                                   Margin="0,6,0,0" TextWrapping="Wrap"
+                                                   Style="{StaticResource LvdaoCaptionStyle}" />
+                                    </StackPanel>
                                 </StackPanel>
                             </Border>
 
