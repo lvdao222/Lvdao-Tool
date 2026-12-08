@@ -1359,6 +1359,9 @@
                                                 <CheckBox x:Name="FlashAutoRebootBox" Content="完成后重启到系统" Margin="20,0,0,0"
                                                           VerticalAlignment="Center"
                                                           Style="{StaticResource LvdaoToggleStyle}" />
+                                                <CheckBox x:Name="FlashForceFastbootdBox" Content="强制 FastbootD 刷入"
+                                                          Margin="20,0,0,0" VerticalAlignment="Center"
+                                                          Style="{StaticResource LvdaoToggleStyle}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                                 <Button Content="生成刷写计划" Style="{StaticResource LvdaoSecondaryButtonStyle}"

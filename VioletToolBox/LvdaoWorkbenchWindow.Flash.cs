@@ -1002,10 +1002,22 @@ namespace WpfApp1
                 return;
             }
 
+            var forceFastbootd = FlashForceFastbootdBox.IsChecked == true;
+            var physicalCount = selected.Count(p => !p.IsLogical);
+            if (forceFastbootd && physicalCount > 0)
+            {
+                if (WpfMessageBox.Show(
+                        $"计划里有 {physicalCount} 个物理分区。\n" +
+                        "FastbootD 通常只能写逻辑分区，强制进去后这些项可能失败。\n\n继续吗？",
+                        "强制 FastbootD", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                    return;
+            }
+
             if (WpfMessageBox.Show(
                     $"准备向 {gate.Model} 刷写 {selected.Count} 个分区：\n\n" +
                     string.Join("\n", selected.Take(12).Select(p => $"{p.Partition} -> {p.Target}")) +
                     (selected.Count > 12 ? $"\n…以及另外 {selected.Count - 12} 项" : "") +
+                    (forceFastbootd ? "\n\n模式：强制 FastbootD" : "") +
                     "\n\n不会自动清除 userdata。继续？",
                     "欧加线刷确认", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
@@ -1015,7 +1027,13 @@ namespace WpfApp1
             SetVisualFlashBusy(true, "雫正在准备 Fastboot…");
             SetVisualFlashProgress(0, $"准备中 · 0/{selected.Count}");
             var anyLogical = selected.Any(p => p.IsLogical);
-            var target = await EnsureFastbootAsync(anyLogical);
+            var needFastbootd = forceFastbootd || anyLogical;
+            AppendVisualFlashLog(forceFastbootd
+                ? "已勾选强制 FastbootD，正在确保设备进入 FastbootD…"
+                : needFastbootd
+                    ? "计划含逻辑分区，使用 FastbootD…"
+                    : "计划全是物理分区，使用 Bootloader…");
+            var target = await EnsureFastbootAsync(needFastbootd);
             if (target == null)
             {
                 AppendVisualFlashLog("进不去需要的 Fastboot 模式，取消了。");
