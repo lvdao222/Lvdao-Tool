@@ -1422,10 +1422,24 @@
                                                      VerticalAlignment="Center"
                                                      Foreground="{StaticResource LvdaoAccentDeepBrush}"
                                                      Background="{StaticResource LvdaoAccentSoftBrush}"
-                                                     BorderThickness="0" />
+                                                     BorderThickness="0">
+                                            <ProgressBar.Template>
+                                                <ControlTemplate TargetType="ProgressBar">
+                                                    <Grid ClipToBounds="True">
+                                                        <Border x:Name="PART_Track"
+                                                                Background="{TemplateBinding Background}"
+                                                                CornerRadius="5" />
+                                                        <Border x:Name="PART_Indicator"
+                                                                Background="{TemplateBinding Foreground}"
+                                                                CornerRadius="5"
+                                                                HorizontalAlignment="Left" />
+                                                    </Grid>
+                                                </ControlTemplate>
+                                            </ProgressBar.Template>
+                                        </ProgressBar>
                                         <TextBlock x:Name="VisualFlashProgressText" Grid.Column="2"
                                                    Text="等待开始" VerticalAlignment="Center"
-                                                   MinWidth="210" TextAlignment="Right"
+                                                   Margin="16,0,0,0" TextAlignment="Left"
                                                    Style="{StaticResource LvdaoCaptionStyle}" />
                                     </Grid>
                                 </Border>
