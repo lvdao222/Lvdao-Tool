@@ -351,8 +351,37 @@ namespace WpfApp1
             {
                 var images = Path.Combine(build, "images");
                 var payload = Path.Combine(build, "payload.bin");
-                var kind = Directory.Exists(images) ? "已解包" : File.Exists(payload) ? "payload" : "目录";
-                var target = Directory.Exists(images) ? images : build;
+                string kind;
+                string target;
+                if (Directory.Exists(images))
+                {
+                    kind = "已解包";
+                    target = images;
+                }
+                else if (HasLooseImages(build))
+                {
+                    kind = "已解包";
+                    target = build;
+                }
+                else
+                {
+                    var extracted = FindLatestExtractedDir(build);
+                    if (extracted != null)
+                    {
+                        kind = "已解包";
+                        target = extracted;
+                    }
+                    else if (File.Exists(payload))
+                    {
+                        kind = "payload（未解包）";
+                        target = build;
+                    }
+                    else
+                    {
+                        kind = "目录";
+                        target = build;
+                    }
+                }
                 var item = new ComboBoxItem
                 {
                     Content = $"{Path.GetFileName(build)} · {kind}",
@@ -368,6 +397,79 @@ namespace WpfApp1
                     Content = "没有找到固件目录",
                     IsEnabled = false
                 });
+            }
+        }
+
+        private static bool HasLooseImages(string dir)
+        {
+            try
+            {
+                return Directory.EnumerateFiles(dir, "*.img", SearchOption.TopDirectoryOnly).Any();
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static string? FindLatestExtractedDir(string build)
+        {
+            try
+            {
+                return Directory.EnumerateDirectories(build)
+                    .Where(HasLooseImages)
+                    .OrderByDescending(path => new DirectoryInfo(path).LastWriteTime)
+                    .ThenByDescending(path => path, StringComparer.OrdinalIgnoreCase)
+                    .FirstOrDefault();
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static bool PathsEqual(string left, string right)
+        {
+            try
+            {
+                return string.Equals(
+                    Path.GetFullPath(left).TrimEnd('\\'),
+                    Path.GetFullPath(right).TrimEnd('\\'),
+                    StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool IsUnderRoot(string path, string root)
+        {
+            try
+            {
+                var full = Path.GetFullPath(path).TrimEnd('\\') + "\\";
+                var rootFull = Path.GetFullPath(root).TrimEnd('\\') + "\\";
+                return full.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private void SelectLocalFirmware(string target)
+        {
+            if (LocalFirmwareBox == null)
+                return;
+
+            foreach (var item in LocalFirmwareBox.Items)
+            {
+                if (item is ComboBoxItem { Tag: string tag } &&
+                    string.Equals(tag, target, StringComparison.OrdinalIgnoreCase))
+                {
+                    LocalFirmwareBox.SelectedItem = item;
+                    break;
+                }
             }
         }
 
@@ -410,8 +512,17 @@ namespace WpfApp1
             try
             {
                 var workRoot = FlashWorkDirBox.Text.Trim();
+                var defaultWorkRoot = Path.Combine(Path.GetTempPath(), "LvdaoFlash");
                 if (string.IsNullOrWhiteSpace(workRoot))
-                    workRoot = Path.Combine(Path.GetTempPath(), "LvdaoFlash");
+                {
+                    workRoot = defaultWorkRoot;
+                }
+                else if (PathsEqual(workRoot, defaultWorkRoot))
+                {
+                    var sourceDir = File.Exists(source) ? Path.GetDirectoryName(source) : source;
+                    if (!string.IsNullOrWhiteSpace(sourceDir) && IsUnderRoot(sourceDir!, LocalFirmwareRoot))
+                        workRoot = sourceDir!;
+                }
                 Directory.CreateDirectory(workRoot);
 
                 string extractDir;
@@ -466,6 +577,8 @@ namespace WpfApp1
                 FlashWorkDirBox.Text = extractDir;
                 await BuildFlashPlanAsync(true);
                 StatusText.Text = "固件准备好了";
+                LoadLocalFirmwareLibrary();
+                SelectLocalFirmware(extractDir);
             }
             catch (OperationCanceledException)
             {
