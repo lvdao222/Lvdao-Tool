@@ -34,7 +34,7 @@
 dotnet build VioletToolBox\SmartTool.csproj -c Debug
 ```
 
-首次运行在 `设置` 里填工程根目录、构建目录、产物目录和 WSL 发行版；这些只写入
+首次运行在 `设置` 里填工程根目录、构建目录、产物目录、WSL 发行版、内核原厂镜像目录和门禁 OOS 版本；这些只写入
 `%LOCALAPPDATA%\LvdaoToolBox\settings.json`。
 
 ## 二进制与数据（重要）

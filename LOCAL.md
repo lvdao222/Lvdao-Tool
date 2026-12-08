@@ -1,6 +1,6 @@
 # 滤叨工具箱（本地版）
 
-只服务一台 OnePlus 13：`CPH2653` / `sun` / `CPH2653_17.0.0.102(EX01)` / Android 17。
+只服务一台 OnePlus 13：`CPH2653` / `sun`（Fastboot 里是 `dodge`）/ `CPH2653_17.0.1.202(EX01)` / Android 17。
 
 本仓库是 [Smart-Paocai/VioletToolBox](https://github.com/Smart-Paocai/VioletToolBox) 的本地 fork，保留上游 GPL-3.0 许可，不向上游提 PR。上游 WPF 外壳仍在，新的工作台是独立窗口；旧版工具通过侧栏“打开旧版工具”进入。
 
@@ -28,7 +28,7 @@ Start-Process 'VioletToolBox\bin\Debug\net8.0-windows\win-x64\LvdaoTool.exe'
 - `精选项目`：只做仓库索引，点卡片跳转到对应页面或本地功能。
 - `驱动与连接`：检测 OnePlus 13 的 USB 实例、驱动包与 ADB 状态；一键导入随包驱动、选择 INF、下载 Google 官方驱动、重启 ADB、导出本机驱动。
 - `文档`：只索引你自己选择的本地 Markdown 目录，默认不指向任何路径，仓库不带文档。
-- `设置`：工程根目录、构建目录、产物目录、WSL 发行版。
+- `设置`：工程根目录、构建目录、产物目录、WSL 发行版、内核原厂镜像目录和门禁 OOS 版本。
 
 ## 驱动
 
@@ -67,8 +67,8 @@ bash build.sh --config config.local.sh
 危险操作前会校验三项：
 
 - 型号 `CPH2653`
-- 代号 `sun`（读 `ro.product.board`，不是 `ro.product.device`）
-- 固件 `CPH2653_17.0.0.102`
+- 代号 `sun`（系统 `ro.product.board`）或 `dodge`（Fastboot / FastbootD 的 product）
+- 固件数字版本与设置里的「OOS 版本」一致，忽略 `CN / EU / EX01` 等区域后缀
 
 设备短暂掉线时点“重连设备”，会执行 `adb reconnect offline` 后重新探测。
 

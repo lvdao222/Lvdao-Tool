@@ -650,7 +650,7 @@ namespace WpfApp1
             if (input.Length == 0)
             {
                 StockImagesHint.Text =
-                    "填包含 images 的上级目录（例如 D:\\OOS\\17.0.0.102），雫会自动找 boot.img；留空则沿用 config.sh。";
+                    "填包含 images 的上级目录（例如 D:\\OOS\\17.0.1.202），雫会自动找 boot.img；留空则沿用 config.sh。";
                 StockImagesHint.Foreground = (WpfBrush)FindResource("LvdaoTextSecondaryBrush");
                 return;
             }
@@ -695,7 +695,7 @@ namespace WpfApp1
             FeatZramLz4kd.IsChecked = IsEnabled(values, "FEAT_ZRAM_LZ4KD", "1");
             FeatZramLz4k.IsChecked = IsEnabled(values, "FEAT_ZRAM_LZ4K", "0");
 
-            KernelSuffixBox.Text = values.GetValueOrDefault("KERNEL_SUFFIX", "4k-Lvdao");
+            KernelSuffixBox.Text = values.GetValueOrDefault("KERNEL_SUFFIX", "4k");
             BuildTimeBox.Text = values.GetValueOrDefault("BUILD_TIME", "auto");
             BuildUserBox.Text = values.GetValueOrDefault("BUILD_USER_NAME", "lvdao222");
             BuildJobsBox.Text = values.GetValueOrDefault("BUILD_JOBS", "6");

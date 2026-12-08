@@ -851,7 +851,7 @@
                                                TextWrapping="Wrap" Margin="0,8,0,0"
                                                Style="{StaticResource LvdaoCaptionStyle}" />
                                     <TextBlock x:Name="StockImagesHint"
-                                               Text="填包含 images 的上级目录（例如 D:\OOS\17.0.0.102），雫会自动找 boot.img；留空则沿用 config.sh。"
+                                               Text="填包含 images 的上级目录（例如 D:\OOS\17.0.1.202），雫会自动找 boot.img；留空则沿用 config.sh。"
                                                TextWrapping="Wrap" Margin="0,8,0,0"
                                                Style="{StaticResource LvdaoCaptionStyle}" />
                                     <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
