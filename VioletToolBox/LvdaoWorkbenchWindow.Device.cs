@@ -321,7 +321,7 @@ public partial class LvdaoWorkbenchWindow
 
         if (device.IsOnline)
         {
-            var gate = LvdaoDeviceProbe.EvaluateGate(device);
+            var gate = LvdaoDeviceProbe.EvaluateGate(device, EffectiveOosVersion());
             Add("设备门禁", gate.Passed ? "通过" : "未通过", gate.Reason, gate.Passed);
 
             var root = await LvdaoAdb.ShellAsync(device.Serial, "su -c id");

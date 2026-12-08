@@ -25,7 +25,6 @@ namespace WpfApp1
     {
         private const string DeviceModel = "CPH2653";
         private const string DeviceCodename = "sun";
-        private const string FirmwarePrefix = "CPH2653_17.0.0.102";
 
         private readonly LvdaoLocalSettings _settings;
         private readonly ObservableCollection<LvdaoDocument> _documents = new();
@@ -222,7 +221,7 @@ namespace WpfApp1
         {
             StatusText.Text = "雫正在找设备…";
             var device = await LvdaoDeviceProbe.ProbeAsync();
-            var gate = LvdaoDeviceProbe.EvaluateGate(device);
+            var gate = LvdaoDeviceProbe.EvaluateGate(device, EffectiveOosVersion());
             var identity = await LvdaoDeviceProbe.ProbeIdentityAsync(device);
 
             SidebarDeviceText.Text = device.IsOnline
@@ -268,7 +267,7 @@ namespace WpfApp1
         private async Task RefreshFlashGateAsync()
         {
             var device = await LvdaoDeviceProbe.ProbeAsync();
-            var gate = LvdaoDeviceProbe.EvaluateGate(device);
+            var gate = LvdaoDeviceProbe.EvaluateGate(device, EffectiveOosVersion());
             FlashGateText.Text = gate.Passed
                 ? $"通过 · {device.Model} / {device.Codename} / {device.Firmware}"
                 : $"未通过 · {gate.Reason}";
@@ -285,8 +284,26 @@ namespace WpfApp1
             WslDistroBox.Text = _settings.WslDistro;
             FirmwareDirBox.Text = _settings.FirmwareDirectory;
             StockImagesDirBox.Text = _settings.StockImagesParent;
+            OosVersionBox.Text = _settings.OosVersion;
             DocSourceText.Text = _settings.DocsDirectory;
             UpdateStockImagesHint();
+        }
+
+        private string EffectiveOosVersion()
+        {
+            var value = OosVersionBox?.Text.Trim();
+            if (string.IsNullOrWhiteSpace(value))
+                value = _settings.OosVersion;
+            if (!string.IsNullOrWhiteSpace(value))
+                return value.TrimStart('v', 'V');
+
+            var parent = StockImagesDirBox?.Text.Trim();
+            if (string.IsNullOrWhiteSpace(parent))
+                parent = _settings.StockImagesParent;
+            if (string.IsNullOrWhiteSpace(parent))
+                return string.Empty;
+            var name = Path.GetFileName(parent.TrimEnd('\\', '/'));
+            return Regex.IsMatch(name, @"^\d+(?:\.\d+)+$") ? name : string.Empty;
         }
 
         private void SaveSettings_Click(object sender, RoutedEventArgs e)
@@ -297,6 +314,7 @@ namespace WpfApp1
             _settings.WslDistro = WslDistroBox.Text.Trim();
             _settings.FirmwareDirectory = FirmwareDirBox.Text.Trim();
             _settings.StockImagesParent = StockImagesDirBox.Text.Trim();
+            _settings.OosVersion = OosVersionBox.Text.Trim();
             _settings.Save();
             LoadLocalFirmwareLibrary();
             DocSourceText.Text = _settings.DocsDirectory;
@@ -874,7 +892,7 @@ namespace WpfApp1
             }
 
             var device = await LvdaoDeviceProbe.ProbeAsync();
-            var gate = LvdaoDeviceProbe.EvaluateGate(device);
+            var gate = LvdaoDeviceProbe.EvaluateGate(device, EffectiveOosVersion());
             if (!gate.Passed)
             {
                 WpfMessageBox.Show($"设备门禁没过：{gate.Reason}", "门禁不让刷", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -1492,6 +1510,7 @@ namespace WpfApp1
         public string WslDistro { get; set; } = "Ubuntu-24.04";
         public string FirmwareDirectory { get; set; } = "";
         public string StockImagesParent { get; set; } = "";
+        public string OosVersion { get; set; } = "";
         public string DocsRoot { get; set; } = "";
         public string DocsDirectory => DocsRoot;
 
@@ -1659,6 +1678,7 @@ namespace WpfApp1
 
     public static class LvdaoDeviceProbe
     {
+        private const string FirmwarePrefix = "CPH2653_17.";
         private static readonly SemaphoreSlim ProbeLock = new(1, 1);
 
         public static async Task<LvdaoDeviceInfo> ProbeAsync()
@@ -1760,7 +1780,7 @@ namespace WpfApp1
             return new LvdaoDeviceInfo(false, "none", "", "", "", "", "", "", "");
         }
 
-        public static LvdaoGateResult EvaluateGate(LvdaoDeviceInfo device)
+        public static LvdaoGateResult EvaluateGate(LvdaoDeviceInfo device, string? expectedOosVersion = null)
         {
             if (!device.IsOnline)
             {
@@ -1788,21 +1808,40 @@ namespace WpfApp1
             if (device.Mode is "sideload")
                 return new LvdaoGateResult(false, "Sideload 模式读不到系统属性；回系统确认型号后再操作");
 
-            if (device.Mode is "recovery")
-            {
-                if (!string.Equals(device.Model, "CPH2653", StringComparison.OrdinalIgnoreCase))
-                    return new LvdaoGateResult(false, $"Recovery 里的型号是 {device.Model}，不是 CPH2653");
-                return new LvdaoGateResult(true,
-                    $"Recovery 模式 · {device.Model} / {device.Codename} · 固件 {device.Firmware}");
-            }
-
             if (!string.Equals(device.Model, "CPH2653", StringComparison.OrdinalIgnoreCase))
                 return new LvdaoGateResult(false, $"型号是 {device.Model}，不是 CPH2653");
             if (!string.Equals(device.Codename, "sun", StringComparison.OrdinalIgnoreCase))
                 return new LvdaoGateResult(false, $"代号是 {device.Codename}，不是 sun");
-            if (!device.Firmware.StartsWith("CPH2653_17.0.0.102", StringComparison.OrdinalIgnoreCase))
-                return new LvdaoGateResult(false, $"固件是 {device.Firmware}，不是 CPH2653_17.0.0.102");
+
+            var expected = expectedOosVersion?.Trim().TrimStart('v', 'V') ?? string.Empty;
+            var actual = ExtractOosVersion(device.Firmware);
+            var expectedMajor = expected.Split('.')[0];
+            if (expected.Length > 0)
+            {
+                if (!string.IsNullOrWhiteSpace(device.AndroidVersion)
+                    && expectedMajor.Length > 0
+                    && !device.AndroidVersion.Equals(expectedMajor, StringComparison.OrdinalIgnoreCase))
+                    return new LvdaoGateResult(false,
+                        $"Android {device.AndroidVersion}，设置里的 OOS 版本是 {expected}");
+
+                if (!string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase))
+                    return new LvdaoGateResult(false,
+                        $"固件是 {device.Firmware}（数字版本 {actual}），设置里的 OOS 版本是 {expected}");
+            }
+            else if (!device.Firmware.StartsWith(FirmwarePrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                return new LvdaoGateResult(false,
+                    $"固件是 {device.Firmware}，不是 CPH2653 的 Android 17 包");
+            }
+
             return new LvdaoGateResult(true, $"{device.Model} / {device.Codename} / {device.Firmware}");
+        }
+
+        private static string ExtractOosVersion(string firmware)
+        {
+            var match = Regex.Match(firmware ?? string.Empty,
+                @"CPH2653_([0-9]+(?:\.[0-9]+)+)", RegexOptions.IgnoreCase);
+            return match.Success ? match.Groups[1].Value.TrimEnd('.') : string.Empty;
         }
 
         public static string DescribeMode(string mode) => mode switch

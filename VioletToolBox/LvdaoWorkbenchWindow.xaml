@@ -819,6 +819,7 @@
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
                                         <TextBlock Text="工程根目录" VerticalAlignment="Center" Style="{StaticResource LvdaoCaptionStyle}" />
                                         <TextBox x:Name="ProjectRootBox" Grid.Column="1" Style="{StaticResource LvdaoTextBoxStyle}" />
@@ -842,7 +843,13 @@
                                                     Style="{StaticResource LvdaoGhostButtonStyle}"
                                                     Click="ChooseStockImagesDir_Click" />
                                         </Grid>
+                                        <TextBlock Grid.Row="6" Text="OOS 版本（门禁）" Margin="0,10,0,0" VerticalAlignment="Center" Style="{StaticResource LvdaoCaptionStyle}" />
+                                        <TextBox x:Name="OosVersionBox" Grid.Row="6" Grid.Column="1" Margin="0,10,0,0"
+                                                 Style="{StaticResource LvdaoTextBoxStyle}" />
                                     </Grid>
+                                    <TextBlock Text="OOS 版本只比数字部分（例如 17.0.1.202），不限制 CN / EU / EX01 等区域后缀；留空则从内核原厂镜像目录名推导。"
+                                               TextWrapping="Wrap" Margin="0,8,0,0"
+                                               Style="{StaticResource LvdaoCaptionStyle}" />
                                     <TextBlock x:Name="StockImagesHint"
                                                Text="填包含 images 的上级目录（例如 D:\OOS\17.0.0.102），雫会自动找 boot.img；留空则沿用 config.sh。"
                                                TextWrapping="Wrap" Margin="0,8,0,0"
