@@ -376,6 +376,13 @@
                                         Click="StopBuild_Click" />
                                 <TextBlock x:Name="BuildStatusText" Text="闲着" Margin="0,14,0,0"
                                            Style="{StaticResource LvdaoCaptionStyle}" />
+                                <ProgressBar x:Name="BuildProgressBar" Height="8" Margin="0,8,0,0"
+                                             Minimum="0" Maximum="100" Value="0"
+                                             Foreground="{StaticResource LvdaoAccentDeepBrush}"
+                                             Background="{StaticResource LvdaoAccentSoftBrush}"
+                                             BorderThickness="0" />
+                                <TextBlock x:Name="BuildProgressText" Text="等待开始" Margin="0,6,0,0"
+                                           Style="{StaticResource LvdaoCaptionStyle}" />
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource LvdaoCardStyle}" Margin="0,16,0,0">

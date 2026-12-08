@@ -44,6 +44,10 @@ namespace WpfApp1
         private readonly StringBuilder _fileLog = new();
         private readonly StringBuilder _toolLog = new();
         private Process? _buildProcess;
+        private bool _buildStoppedByUser;
+        private static readonly Regex BuildStepProgressRegex = new(
+            @"\[\s*(\d+)\s*/\s*(\d+)\s*\]\s*(.*?)\s+(\d{1,3})\s*%",
+            RegexOptions.Compiled);
         private MainWindow? _legacyWindow;
         private CancellationTokenSource? _flashPrepareCts;
         private CancellationTokenSource? _visualFlashCts;
@@ -395,6 +399,7 @@ namespace WpfApp1
                 try
                 {
                     _buildProcess.Kill(true);
+                    _buildStoppedByUser = true;
                     BuildStatusText.Text = "收到，正在停";
                 }
                 catch (Exception ex)
@@ -420,10 +425,7 @@ namespace WpfApp1
             }
 
             var overlayPath = Path.Combine(_settings.BuildDirectory, "config.local.sh");
-            if (!File.Exists(overlayPath))
-            {
-                SaveConfigOverlay_Click(this, new RoutedEventArgs());
-            }
+            SaveConfigOverlay_Click(this, new RoutedEventArgs());
 
             var script = Path.Combine(_settings.BuildDirectory, "build.sh");
             if (!File.Exists(script))
@@ -432,10 +434,15 @@ namespace WpfApp1
                 return;
             }
 
+            BuildProgressBar.Value = 0;
+            BuildProgressBar.IsIndeterminate = false;
+            BuildProgressText.Text = "准备中…";
+            _buildStoppedByUser = false;
+
             var args = new List<string>
             {
                 "-d", _settings.WslDistro, "--", "bash", "-lc",
-                $"cd {LvdaoPaths.ShellQuote(LvdaoPaths.ToWslPath(_settings.BuildDirectory))} && bash build.sh --config {LvdaoPaths.ShellQuote(LvdaoPaths.ToWslPath(overlayPath))}" + (dryRun ? " --dry-run" : "")
+                $"cd {LvdaoPaths.ShellQuote(LvdaoPaths.ToWslPath(_settings.BuildDirectory))} && stdbuf -oL -eL bash build.sh --config {LvdaoPaths.ShellQuote(LvdaoPaths.ToWslPath(overlayPath))}" + (dryRun ? " --dry-run" : "")
             };
 
             _buildLog.Clear();
@@ -471,9 +478,24 @@ namespace WpfApp1
 
                 await _buildProcess.WaitForExitAsync();
                 var code = _buildProcess.ExitCode;
-                BuildStatusText.Text = code == 0
-                    ? (dryRun ? "dry-run 通过～" : "编译完成喵")
-                    : $"编译失败，退出码 {code}";
+                BuildStatusText.Text = _buildStoppedByUser
+                    ? "已停止"
+                    : code == 0
+                        ? (dryRun ? "dry-run 通过～" : "编译完成喵")
+                        : $"编译失败，退出码 {code}";
+                if (code == 0)
+                {
+                    BuildProgressBar.Value = 100;
+                    BuildProgressText.Text = "完成 · 100%";
+                }
+                else if (_buildStoppedByUser)
+                {
+                    BuildProgressText.Text = $"已停止，停在 {BuildProgressBar.Value:0}%";
+                }
+                else
+                {
+                    BuildProgressText.Text = $"失败，停在 {BuildProgressBar.Value:0}%";
+                }
                 LoadArtifacts();
             }
             catch (Exception ex)
@@ -497,6 +519,17 @@ namespace WpfApp1
                 _buildLog.AppendLine(line);
                 ConfigPreviewBox.Text = _buildLog.ToString();
                 ConfigPreviewBox.ScrollToEnd();
+
+                var match = BuildStepProgressRegex.Match(line);
+                if (match.Success
+                    && int.TryParse(match.Groups[1].Value, out var step)
+                    && int.TryParse(match.Groups[2].Value, out var total)
+                    && int.TryParse(match.Groups[4].Value, out var percent))
+                {
+                    var name = match.Groups[3].Value.Trim();
+                    BuildProgressBar.Value = Math.Clamp(percent, 0, 100);
+                    BuildProgressText.Text = $"{step}/{total} 步 · {name} · {percent}%";
+                }
             });
         }
 
@@ -1271,7 +1304,7 @@ namespace WpfApp1
             sb.AppendLine();
             foreach (var pair in Values)
                 sb.AppendLine($"{pair.Key}={Quote(pair.Value)}");
-            return sb.ToString();
+            return sb.ToString().Replace("\r\n", "\n");
         }
 
         public string RenderDiff(string originalPath)
