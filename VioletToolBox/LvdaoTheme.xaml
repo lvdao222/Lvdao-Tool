@@ -263,7 +263,7 @@
     </Style>
 
     <DataTemplate x:Key="LvdaoConfigFieldTemplate">
-        <Grid Margin="0,7">
+        <Grid Margin="0,9">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="180" />
                 <ColumnDefinition Width="*" />
@@ -285,7 +285,7 @@
     </DataTemplate>
 
     <Style x:Key="LvdaoExpanderStyle" TargetType="Expander">
-        <Setter Property="Margin" Value="0,10,0,0" />
+        <Setter Property="Margin" Value="0,14,0,0" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="Template">

@@ -294,7 +294,9 @@
                         <ColumnDefinition Width="16" />
                         <ColumnDefinition Width="360" />
                     </Grid.ColumnDefinitions>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  HorizontalContentAlignment="Stretch">
                         <StackPanel>
                             <Border Style="{StaticResource LvdaoCardStyle}">
                                 <StackPanel>
@@ -372,7 +374,8 @@
                                 <StackPanel>
                                     <TextBlock Text="全部配置（高级）" Style="{StaticResource LvdaoSectionTitleStyle}" />
                                     <TextBlock Text="这里列出 config.sh 的其余可配置项；不想改的键请保持原值，改完统一写进 config.local.sh。"
-                                               Margin="0,4,0,4" TextWrapping="Wrap"
+                                               Margin="0,6,0,12" TextWrapping="Wrap"
+                                               HorizontalAlignment="Stretch"
                                                Style="{StaticResource LvdaoCaptionStyle}" />
 
                                     <Expander Header="源码与同步" Style="{StaticResource LvdaoExpanderStyle}">
