@@ -18,14 +18,30 @@ public static class Win32Capture {
 }
 "@
 
-$process = Get-Process -Name $ProcessName -ErrorAction Stop |
-    Where-Object { $_.MainWindowHandle -ne 0 } |
-    Select-Object -First 1
-if (-not $process) {
+Add-Type -AssemblyName UIAutomationClient
+Add-Type -AssemblyName UIAutomationTypes
+
+$processes = Get-Process -Name $ProcessName -ErrorAction Stop
+$handle = [IntPtr]::Zero
+$bestArea = 0
+foreach ($process in $processes) {
+    $root = [System.Windows.Automation.AutomationElement]::RootElement
+    $condition = New-Object System.Windows.Automation.PropertyCondition(
+        [System.Windows.Automation.AutomationElement]::ProcessIdProperty, $process.Id)
+    $windows = $root.FindAll([System.Windows.Automation.TreeScope]::Children, $condition)
+    for ($i = 0; $i -lt $windows.Count; $i++) {
+        $candidate = $windows.Item($i)
+        $rect = $candidate.Current.BoundingRectangle
+        $area = $rect.Width * $rect.Height
+        if ($area -gt $bestArea -and $candidate.Current.NativeWindowHandle -ne 0) {
+            $bestArea = $area
+            $handle = [IntPtr]$candidate.Current.NativeWindowHandle
+        }
+    }
+}
+if ($handle -eq [IntPtr]::Zero) {
     throw "No visible window for process $ProcessName"
 }
-
-$handle = $process.MainWindowHandle
 [Win32Capture]::ShowWindow($handle, 9) | Out-Null
 [Win32Capture]::SetForegroundWindow($handle) | Out-Null
 Start-Sleep -Milliseconds 600

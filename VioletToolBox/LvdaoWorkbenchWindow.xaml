@@ -370,6 +370,34 @@
 
                             <Border Style="{StaticResource LvdaoCardStyle}" Margin="0,16,0,0">
                                 <StackPanel>
+                                    <TextBlock Text="全部配置（高级）" Style="{StaticResource LvdaoSectionTitleStyle}" />
+                                    <TextBlock Text="这里列出 config.sh 的其余可配置项；不想改的键请保持原值，改完统一写进 config.local.sh。"
+                                               Margin="0,4,0,4" TextWrapping="Wrap"
+                                               Style="{StaticResource LvdaoCaptionStyle}" />
+
+                                    <Expander Header="源码与同步" Style="{StaticResource LvdaoExpanderStyle}">
+                                        <ItemsControl x:Name="ManifestConfigList" ItemTemplate="{StaticResource LvdaoConfigFieldTemplate}" />
+                                    </Expander>
+                                    <Expander Header="内核驱动版本（BakaSU）" Style="{StaticResource LvdaoExpanderStyle}">
+                                        <ItemsControl x:Name="DriverConfigList" ItemTemplate="{StaticResource LvdaoConfigFieldTemplate}" />
+                                    </Expander>
+                                    <Expander Header="管理器 APK 与签名" Style="{StaticResource LvdaoExpanderStyle}">
+                                        <ItemsControl x:Name="ManagerConfigList" ItemTemplate="{StaticResource LvdaoConfigFieldTemplate}" />
+                                    </Expander>
+                                    <Expander Header="SUSFS / Re-Kernel / BBG" Style="{StaticResource LvdaoExpanderStyle}">
+                                        <ItemsControl x:Name="PatchConfigList" ItemTemplate="{StaticResource LvdaoConfigFieldTemplate}" />
+                                    </Expander>
+                                    <Expander Header="ZRAM / KPM" Style="{StaticResource LvdaoExpanderStyle}">
+                                        <ItemsControl x:Name="ZramConfigList" ItemTemplate="{StaticResource LvdaoConfigFieldTemplate}" />
+                                    </Expander>
+                                    <Expander Header="产物与构建开关" Style="{StaticResource LvdaoExpanderStyle}">
+                                        <ItemsControl x:Name="BuildConfigList" ItemTemplate="{StaticResource LvdaoConfigFieldTemplate}" />
+                                    </Expander>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource LvdaoCardStyle}" Margin="0,16,0,0">
+                                <StackPanel>
                                     <TextBlock Text="配置预览" Style="{StaticResource LvdaoSectionTitleStyle}" />
                                     <TextBlock Text="保存前先看 diff，原 config.sh 不会被覆盖"
                                                Margin="0,4,0,10" Style="{StaticResource LvdaoCaptionStyle}" />

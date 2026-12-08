@@ -38,6 +38,13 @@ namespace WpfApp1
         private readonly ObservableCollection<LvdaoFlashPlanItem> _flashPlan = new();
         private readonly ObservableCollection<LvdaoDeviceFile> _deviceFiles = new();
         private readonly ObservableCollection<LvdaoModuleInfo> _modules = new();
+        private readonly List<LvdaoConfigField> _manifestFields = new();
+        private readonly List<LvdaoConfigField> _driverFields = new();
+        private readonly List<LvdaoConfigField> _managerFields = new();
+        private readonly List<LvdaoConfigField> _patchFields = new();
+        private readonly List<LvdaoConfigField> _zramFields = new();
+        private readonly List<LvdaoConfigField> _buildFields = new();
+        private readonly List<LvdaoConfigField> _allConfigFields = new();
         private readonly StringBuilder _buildLog = new();
         private readonly StringBuilder _flashLog = new();
         private readonly StringBuilder _partitionLog = new();
@@ -61,6 +68,7 @@ namespace WpfApp1
             Environment.SetEnvironmentVariable("LVDAO_LOCAL_NO_UPDATE", "1");
             InitializeComponent();
             _settings = LvdaoLocalSettings.Load();
+            InitializeAllConfigFields();
 
             IdentityList.ItemsSource = _identityRows;
             RootList.ItemsSource = _rootRows;
@@ -325,6 +333,7 @@ namespace WpfApp1
             ManagerResignToggle.IsChecked = !string.IsNullOrWhiteSpace(managerOverride);
             ManagerVersionBox.Text = managerOverride;
             ManagerVersionBox.IsEnabled = ManagerResignToggle.IsChecked == true;
+            LoadAllConfigFields(values);
             _loadingConfig = false;
             UpdateConfigPreview();
         }
@@ -379,6 +388,9 @@ namespace WpfApp1
                 overlay.Values["MANAGER_VERSION_OVERRIDE"] = "";
             }
 
+            foreach (var field in _allConfigFields)
+                overlay.Values[field.Key] = field.Value;
+
             return overlay;
         }
 
@@ -388,6 +400,128 @@ namespace WpfApp1
                 ManagerVersionBox.IsEnabled = ManagerResignToggle.IsChecked == true;
             if (!_loadingConfig)
                 UpdateConfigPreview();
+        }
+
+        private static LvdaoConfigField TextField(string key, string label, string hint = "") =>
+            new() { Key = key, Label = label, Hint = hint, Kind = "text" };
+
+        private static LvdaoConfigField ToggleField(string key, string label, string hint = "") =>
+            new() { Key = key, Label = label, Hint = hint, Kind = "toggle" };
+
+        private static LvdaoConfigField ComboField(string key, string label, string[] options, string hint = "") =>
+            new() { Key = key, Label = label, Hint = hint, Kind = "combo", Options = options };
+
+        private void InitializeAllConfigFields()
+        {
+            _manifestFields.AddRange(new[]
+            {
+                TextField("MANIFEST_REPO", "清单仓库"),
+                TextField("MANIFEST_BRANCH", "清单分支"),
+                TextField("MANIFEST_XML", "清单 XML"),
+                TextField("MANIFEST_COMMIT", "清单 commit", "留空 = 用最新"),
+                TextField("COMMON_COMMIT", "common commit", "留空 = 不锁定"),
+                TextField("SYNC_JOBS", "repo sync 并发"),
+                ToggleField("SHALLOW_SYNC", "浅同步")
+            });
+
+            _driverFields.AddRange(new[]
+            {
+                TextField("BAKASU_REPO", "BakaSU 仓库"),
+                TextField("BAKASU_MANAGER_BRANCH", "管理器分支"),
+                TextField("BAKASU_BRANCH", "驱动分支"),
+                TextField("BAKASU_COMMIT", "驱动 commit", "留空 = 自动跟最新 CI"),
+                TextField("BAKASU_CI_MAX_ATTEMPTS", "CI 最多尝试次数"),
+                ComboField("KSU_VERSION_MODE", "驱动版本模式", new[] { "ci", "manual" }, "ci = 与 CI 同源；manual = 用下面的版本号"),
+                TextField("KSU_VERSION_OVERRIDE", "手动版本号", "仅 manual 模式生效"),
+                TextField("KSU_FULL_NAME_FORMAT", "完整版本名")
+            });
+
+            _managerFields.AddRange(new[]
+            {
+                ComboField("MANAGER_FETCH", "APK 来源", new[] { "ci", "release", "local", "none" }),
+                TextField("MANAGER_APK_URL", "APK 下载地址", "release 模式可选"),
+                TextField("MANAGER_APK", "本地 APK 路径", "local 模式使用"),
+                TextField("GITHUB_TOKEN", "GitHub Token"),
+                TextField("GITHUB_TOKEN_FILE", "Token 文件路径"),
+                TextField("MANAGER_KEYSTORE", "签名 keystore 路径"),
+                TextField("MANAGER_KEYSTORE_PASS", "keystore 密码"),
+                TextField("MANAGER_KEY_ALIAS", "key alias"),
+                TextField("MANAGER_KEY_PASS", "key 密码")
+            });
+
+            _patchFields.AddRange(new[]
+            {
+                TextField("SUSFS_SOURCE", "SUSFS 来源", "latest 或指定版本"),
+                ToggleField("SUSFS_USE_DEV", "SUSFS 开发分支"),
+                TextField("SUSFS_REPO", "SUSFS 仓库"),
+                TextField("SUSFS_BRANCH", "SUSFS 分支"),
+                TextField("SUSFS_COMMIT", "SUSFS commit", "留空 = 最新"),
+                TextField("SUSFS_MAX_ROLLBACK", "SUSFS 最大回退"),
+                TextField("SUSFS_CLONE_DEPTH", "SUSFS clone 深度"),
+                TextField("SUSFS_VERSION_EXPECT", "SUSFS 期望版本"),
+                TextField("REKERNEL_REPO", "Re-Kernel 仓库"),
+                TextField("REKERNEL_BRANCH", "Re-Kernel 分支"),
+                TextField("REKERNEL_COMMIT", "Re-Kernel commit"),
+                TextField("BBG_REPO", "BBG 仓库"),
+                ToggleField("BBG_BLOCK_BOOT", "BBG 阻止 boot"),
+                ToggleField("BBG_BLOCK_RECOVERY", "BBG 阻止 recovery")
+            });
+
+            _zramFields.AddRange(new[]
+            {
+                ToggleField("FEAT_ZRAM_LZ4K_OPLUS", "ZRAM LZ4K_OPLUS"),
+                TextField("ZRAM_DEF_COMP", "ZRAM 默认算法", "留空 = 脚本自动选"),
+                TextField("ZRAM_SIZE", "ZRAM 大小（字节）"),
+                TextField("KPM_MODE", "KPM 模式"),
+                TextField("KPN_TOOLS_DIR", "KPN 工具目录")
+            });
+
+            _buildFields.AddRange(new[]
+            {
+                TextField("ARTIFACT_PREFIX", "产物前缀"),
+                TextField("BUILD_RETRY", "编译失败重试次数"),
+                TextField("PROGRESS_UNITS", "进度单元总数", "留空 = 3100"),
+                ToggleField("RUN_ABI_GATE", "ABI 门禁"),
+                ToggleField("MAKE_AK3", "打包 AK3"),
+                ToggleField("MAKE_BOOT_IMG", "打包 boot.img"),
+                ToggleField("KEEP_BUILD_LOG", "保留构建日志"),
+                TextField("WORK_DIR", "WSL 工作目录"),
+                TextField("OUTPUT_DIR", "WSL 输出目录"),
+                TextField("STOCK_BOOT", "原厂 boot 路径"),
+                TextField("STOCK_IMAGES", "原厂 images 目录")
+            });
+
+            _allConfigFields.AddRange(_manifestFields);
+            _allConfigFields.AddRange(_driverFields);
+            _allConfigFields.AddRange(_managerFields);
+            _allConfigFields.AddRange(_patchFields);
+            _allConfigFields.AddRange(_zramFields);
+            _allConfigFields.AddRange(_buildFields);
+
+            foreach (var field in _allConfigFields)
+                field.PropertyChanged += (_, _) =>
+                {
+                    if (!_loadingConfig)
+                        UpdateConfigPreview();
+                };
+
+            ManifestConfigList.ItemsSource = _manifestFields;
+            DriverConfigList.ItemsSource = _driverFields;
+            ManagerConfigList.ItemsSource = _managerFields;
+            PatchConfigList.ItemsSource = _patchFields;
+            ZramConfigList.ItemsSource = _zramFields;
+            BuildConfigList.ItemsSource = _buildFields;
+        }
+
+        private void LoadAllConfigFields(IReadOnlyDictionary<string, string> values)
+        {
+            foreach (var field in _allConfigFields)
+            {
+                var value = values.GetValueOrDefault(field.Key, "");
+                if (string.IsNullOrWhiteSpace(value) && field.Options.Count > 0)
+                    value = field.Options[0];
+                field.Value = value;
+            }
         }
 
         private void UpdateConfigPreview()
@@ -1317,6 +1451,57 @@ namespace WpfApp1
             Directory.CreateDirectory(dir);
             File.WriteAllText(SettingsPath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
         }
+    }
+
+    public sealed class LvdaoConfigField : INotifyPropertyChanged
+    {
+        private string _value = "";
+
+        public string Key { get; init; } = "";
+        public string Label { get; init; } = "";
+        public string Hint { get; init; } = "";
+        public string Kind { get; init; } = "text";
+        public IReadOnlyList<string> Options { get; init; } = Array.Empty<string>();
+
+        public string Value
+        {
+            get => _value;
+            set
+            {
+                var next = value ?? "";
+                if (_value == next)
+                    return;
+                _value = next;
+                OnPropertyChanged(nameof(Value));
+                OnPropertyChanged(nameof(IsOn));
+                OnPropertyChanged(nameof(SelectedOption));
+            }
+        }
+
+        public bool IsOn
+        {
+            get => _value.Trim() == "1";
+            set => Value = value ? "1" : "0";
+        }
+
+        public string? SelectedOption
+        {
+            get => Options.Count == 0 ? null : (Options.Contains(_value) ? _value : Options[0]);
+            set
+            {
+                if (!string.IsNullOrEmpty(value))
+                    Value = value;
+            }
+        }
+
+        public Visibility TextVisibility => Kind == "text" ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility ToggleVisibility => Kind == "toggle" ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility ComboVisibility => Kind == "combo" ? Visibility.Visible : Visibility.Collapsed;
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        private void OnPropertyChanged(string name) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 
     public sealed class LvdaoConfigOverlay

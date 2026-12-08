@@ -261,4 +261,76 @@
         <Setter Property="SelectionMode" Value="Single" />
         <Setter Property="SelectionUnit" Value="FullRow" />
     </Style>
+
+    <DataTemplate x:Key="LvdaoConfigFieldTemplate">
+        <Grid Margin="0,7">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="180" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,12,0">
+                <TextBlock Text="{Binding Label}" Style="{StaticResource LvdaoCaptionStyle}" />
+                <TextBlock Text="{Binding Hint}" TextWrapping="Wrap" Margin="0,2,0,0"
+                           FontSize="11" Foreground="{StaticResource LvdaoTextSecondaryBrush}" />
+            </StackPanel>
+            <TextBox Grid.Column="1" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                     Visibility="{Binding TextVisibility}" Style="{StaticResource LvdaoTextBoxStyle}" />
+            <CheckBox Grid.Column="1" IsChecked="{Binding IsOn, Mode=TwoWay}"
+                      Visibility="{Binding ToggleVisibility}" Content="开启"
+                      Style="{StaticResource LvdaoToggleStyle}" />
+            <ComboBox Grid.Column="1" ItemsSource="{Binding Options}"
+                      SelectedItem="{Binding SelectedOption, Mode=TwoWay}"
+                      Visibility="{Binding ComboVisibility}" />
+        </Grid>
+    </DataTemplate>
+
+    <Style x:Key="LvdaoExpanderStyle" TargetType="Expander">
+        <Setter Property="Margin" Value="0,10,0,0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Expander">
+                    <StackPanel>
+                        <ToggleButton x:Name="Header"
+                                      IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch"
+                                      HorizontalContentAlignment="Stretch">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border Background="#FFF3F5FB" CornerRadius="8" Padding="12,8"
+                                            HorizontalAlignment="Stretch">
+                                        <Grid HorizontalAlignment="Stretch">
+                                            <TextBlock Text="{Binding Header, RelativeSource={RelativeSource AncestorType=Expander}}"
+                                                       FontWeight="SemiBold" FontSize="13"
+                                                       HorizontalAlignment="Left"
+                                                       Foreground="{StaticResource LvdaoTextBrush}" />
+                                            <TextBlock x:Name="Chevron" Text="▸" HorizontalAlignment="Right"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{StaticResource LvdaoTextSecondaryBrush}" />
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Chevron" Property="Text" Value="▾" />
+                                        </Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Chevron" Property="Foreground"
+                                                    Value="{StaticResource LvdaoAccentDeepBrush}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter x:Name="Body" Visibility="Collapsed" Margin="0,8,0,0" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="Body" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>
