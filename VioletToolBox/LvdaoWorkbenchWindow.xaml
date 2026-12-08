@@ -1385,17 +1385,19 @@
                                             <TextBlock Text="刷写计划" Style="{StaticResource LvdaoSectionTitleStyle}" />
                                             <TextBlock x:Name="FlashPlanSummaryText" Text="还没生成计划" Margin="12,2,0,0"
                                                        Style="{StaticResource LvdaoCaptionStyle}" />
-                                            <Button Content="全选" Margin="24,0,0,0"
-                                                    Style="{StaticResource LvdaoGhostButtonStyle}"
-                                                    Click="SelectAllFlashPlan_Click" />
-                                            <Button Content="全不选" Style="{StaticResource LvdaoGhostButtonStyle}"
-                                                    Click="SelectNoFlashPlan_Click" />
                                         </StackPanel>
                                         <DataGrid x:Name="FlashPlanGrid" Margin="0,10,0,0"
                                                   Style="{StaticResource LvdaoDataGridStyle}"
                                                   SelectionMode="Single">
                                             <DataGrid.Columns>
-                                                <DataGridCheckBoxColumn Header="刷写" Binding="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="50" />
+                                                <DataGridTemplateColumn Width="76">
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                </DataGridTemplateColumn>
                                                 <DataGridTextColumn Header="分区" Binding="{Binding Partition}" Width="110" IsReadOnly="True" />
                                                 <DataGridTextColumn Header="目标" Binding="{Binding Target}" Width="120" IsReadOnly="True" />
                                                 <DataGridTextColumn Header="镜像" Binding="{Binding FileName}" Width="*" IsReadOnly="True" />

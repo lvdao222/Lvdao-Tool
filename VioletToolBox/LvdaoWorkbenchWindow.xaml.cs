@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Collections.Specialized;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
@@ -67,12 +68,37 @@ namespace WpfApp1
         private bool _devicePollInProgress;
         private int _disconnectedPolls;
         private string _lastDeviceSignature = "";
+        private System.Windows.Controls.CheckBox? _flashSelectAllBox;
 
         public LvdaoWorkbenchWindow()
         {
             Environment.SetEnvironmentVariable("LVDAO_LOCAL_NO_UPDATE", "1");
             InitializeComponent();
             _settings = LvdaoLocalSettings.Load();
+            _flashSelectAllBox = new System.Windows.Controls.CheckBox
+            {
+                IsThreeState = false,
+                ToolTip = "全选 / 取消全选",
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+                VerticalAlignment = System.Windows.VerticalAlignment.Center,
+                IsEnabled = false,
+                Margin = new Thickness(0, 0, 6, 0)
+            };
+            _flashSelectAllBox.Click += FlashSelectAllBox_Click;
+            var flashHeader = new StackPanel
+            {
+                Orientation = System.Windows.Controls.Orientation.Horizontal,
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+                VerticalAlignment = System.Windows.VerticalAlignment.Center
+            };
+            flashHeader.Children.Add(_flashSelectAllBox);
+            flashHeader.Children.Add(new TextBlock
+            {
+                Text = "刷写",
+                VerticalAlignment = System.Windows.VerticalAlignment.Center
+            });
+            FlashPlanGrid.Columns[0].Header = flashHeader;
+            _flashPlan.CollectionChanged += FlashPlan_CollectionChanged;
             _devicePollTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
             _devicePollTimer.Tick += DevicePollTimer_Tick;
             InitializeAllConfigFields();
@@ -168,6 +194,43 @@ namespace WpfApp1
 
         private static string DeviceSignature(LvdaoDeviceInfo device) =>
             $"{device.IsOnline}|{device.Mode}|{device.Serial}|{device.Firmware}|{device.Slot}";
+
+        private void FlashPlan_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.NewItems != null)
+            {
+                foreach (LvdaoFlashPlanItem item in e.NewItems)
+                    item.PropertyChanged += FlashPlanItem_PropertyChanged;
+            }
+            if (e.OldItems != null)
+            {
+                foreach (LvdaoFlashPlanItem item in e.OldItems)
+                    item.PropertyChanged -= FlashPlanItem_PropertyChanged;
+            }
+            UpdateFlashSelectAllState();
+        }
+
+        private void FlashPlanItem_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(LvdaoFlashPlanItem.IsSelected))
+                UpdateFlashSelectAllState();
+        }
+
+        private void FlashSelectAllBox_Click(object sender, RoutedEventArgs e)
+        {
+            var select = _flashSelectAllBox?.IsChecked == true;
+            foreach (var item in _flashPlan)
+                item.IsSelected = select;
+            UpdateFlashSelectAllState();
+        }
+
+        private void UpdateFlashSelectAllState()
+        {
+            if (_flashSelectAllBox == null)
+                return;
+            _flashSelectAllBox.IsEnabled = _flashPlan.Count > 0;
+            _flashSelectAllBox.IsChecked = _flashPlan.Count > 0 && _flashPlan.All(item => item.IsSelected);
+        }
 
         private async void LvdaoWorkbenchWindow_Closing(object? sender, CancelEventArgs e)
         {
