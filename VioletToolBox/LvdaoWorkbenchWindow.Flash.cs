@@ -374,7 +374,7 @@ namespace WpfApp1
                     else if (File.Exists(payload))
                     {
                         kind = "payload（未解包）";
-                        target = build;
+                        target = payload;
                     }
                     else
                     {
@@ -475,18 +475,89 @@ namespace WpfApp1
 
         private void LocalFirmwareBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (LocalFirmwareBox.SelectedItem is ComboBoxItem { Tag: string target } && Directory.Exists(target))
+            if (LocalFirmwareBox.SelectedItem is ComboBoxItem { Tag: string target } &&
+                (Directory.Exists(target) || File.Exists(target)))
             {
                 FlashSourceBox.Text = target;
                 VisualFlashTabs.SelectedIndex = 1;
+                _flashExtractDir = Directory.Exists(target) ? target : null;
+                if (Directory.Exists(target))
+                    FlashWorkDirBox.Text = target;
+                if (ExtractFlashButton != null)
+                    ExtractFlashButton.IsEnabled = !Directory.Exists(target);
+                FlashPlanSummaryText.Text = "还没生成计划";
                 AppendVisualFlashLog($"已选择本地固件：{target}");
             }
         }
 
-        private async void PrepareFlashSource_Click(object sender, RoutedEventArgs e) =>
-            await PrepareFlashSourceAsync();
+        private void IdentifyFlashSource_Click(object sender, RoutedEventArgs e) =>
+            IdentifyFlashSource();
 
-        private async Task PrepareFlashSourceAsync()
+        private void IdentifyFlashSource()
+        {
+            var source = FlashSourceBox.Text.Trim();
+            if (string.IsNullOrWhiteSpace(source) || (!File.Exists(source) && !Directory.Exists(source)))
+            {
+                AppendVisualFlashLog("先选 OFP、OTA ZIP、payload.bin、镜像或散包目录。");
+                StatusText.Text = "没有固件来源";
+                return;
+            }
+
+            VisualFlashTabs.SelectedIndex = 1;
+            if (Directory.Exists(source))
+            {
+                var images = Directory.EnumerateFiles(source, "*.img", SearchOption.TopDirectoryOnly).ToList();
+                _flashExtractDir = source;
+                FlashWorkDirBox.Text = source;
+                ExtractFlashButton.IsEnabled = false;
+                AppendVisualFlashLog($"识别为散包目录：{source}");
+                AppendVisualFlashLog($"目录里有 {images.Count} 个 .img；直接点“生成刷写计划”就行。");
+                StatusText.Text = images.Count > 0 ? $"已识别散包目录 · {images.Count} 个镜像" : "目录里没有 .img";
+                return;
+            }
+
+            _flashExtractDir = null;
+            ExtractFlashButton.IsEnabled = true;
+            var extension = Path.GetExtension(source).ToLowerInvariant();
+            switch (extension)
+            {
+                case ".ofp":
+                case ".ozip":
+                    AppendVisualFlashLog($"识别为欧加 OFP/OZIP：{source}");
+                    AppendVisualFlashLog("点“解包”才会真正解压。");
+                    StatusText.Text = "已识别 OFP/OZIP";
+                    break;
+                case ".zip":
+                    if (!ZipContainsPayload(source))
+                    {
+                        AppendVisualFlashLog("该 ZIP 里没有 payload.bin。卡刷包请走内核工坊，欧加线刷需要 OTA 全量包。");
+                        StatusText.Text = "不是可线刷的 OTA 包";
+                        ExtractFlashButton.IsEnabled = false;
+                        return;
+                    }
+                    AppendVisualFlashLog($"识别为 OTA ZIP：{source}");
+                    StatusText.Text = "已识别 OTA ZIP";
+                    break;
+                case ".bin":
+                    AppendVisualFlashLog($"识别为 payload.bin：{source}");
+                    StatusText.Text = "已识别 payload.bin";
+                    break;
+                case ".img":
+                    AppendVisualFlashLog($"识别为单镜像：{source}");
+                    StatusText.Text = "已识别单镜像";
+                    break;
+                default:
+                    AppendVisualFlashLog($"不支持的固件格式：{extension}");
+                    StatusText.Text = "不支持的固件格式";
+                    ExtractFlashButton.IsEnabled = false;
+                    break;
+            }
+        }
+
+        private async void ExtractFlashSource_Click(object sender, RoutedEventArgs e) =>
+            await ExtractFlashSourceAsync();
+
+        private async Task ExtractFlashSourceAsync()
         {
             if (_visualFlashBusy)
             {
@@ -499,6 +570,15 @@ namespace WpfApp1
             {
                 WpfMessageBox.Show("先选 OFP、OTA ZIP、payload.bin、镜像或散包目录。", "没有固件来源",
                     MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            if (Directory.Exists(source))
+            {
+                _flashExtractDir = source;
+                ExtractFlashButton.IsEnabled = false;
+                AppendVisualFlashLog("已经是散包目录，不用解包；直接点“生成刷写计划”就行。");
+                StatusText.Text = "散包目录，无需解包";
                 return;
             }
 

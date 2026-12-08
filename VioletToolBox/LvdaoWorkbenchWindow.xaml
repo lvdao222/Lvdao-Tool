@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="滤叨工具箱"
         Icon="pack://application:,,,/Lvdao.ico"
-        Width="1180" Height="780" MinWidth="980" MinHeight="640"
+        Width="1360" Height="860" MinWidth="1200" MinHeight="720"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="False"
         Background="{StaticResource LvdaoWindowBrush}"
@@ -1176,8 +1176,7 @@
                             <Grid Margin="0,12,0,0">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="1.4*" />
-                                    <RowDefinition Height="0.9*" />
+                                    <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
                                 <Border Style="{StaticResource LvdaoCardStyle}">
                                     <StackPanel>
@@ -1214,9 +1213,12 @@
                                                     <Button Content="选择目录" Margin="8,0,0,0"
                                                             Style="{StaticResource LvdaoSecondaryButtonStyle}"
                                                             Click="BrowseFlashFolder_Click" />
-                                                    <Button Content="识别并解包" Margin="8,0,0,0"
+                                                    <Button Content="识别" Margin="8,0,0,0"
                                                             Style="{StaticResource LvdaoPrimaryButtonStyle}"
-                                                            Click="PrepareFlashSource_Click" />
+                                                            Click="IdentifyFlashSource_Click" />
+                                                    <Button x:Name="ExtractFlashButton" Content="解包" Margin="8,0,0,0"
+                                                            Style="{StaticResource LvdaoSecondaryButtonStyle}"
+                                                            Click="ExtractFlashSource_Click" />
                                                     <Button x:Name="CancelPrepareButton" Content="停止" Margin="8,0,0,0"
                                                             IsEnabled="False"
                                                             Style="{StaticResource LvdaoDangerButtonStyle}"
@@ -1282,7 +1284,13 @@
                                         </Grid>
                                     </StackPanel>
                                 </Border>
-                                <Border Grid.Row="1" Style="{StaticResource LvdaoCardStyle}" Margin="0,12,0,0">
+                                <Grid Grid.Row="1" Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.55*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="1*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Style="{StaticResource LvdaoCardStyle}">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
                                             <TextBlock Text="刷写计划" Style="{StaticResource LvdaoSectionTitleStyle}" />
@@ -1298,17 +1306,17 @@
                                                   Style="{StaticResource LvdaoDataGridStyle}"
                                                   SelectionMode="Single">
                                             <DataGrid.Columns>
-                                                <DataGridCheckBoxColumn Header="刷写" Binding="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="56" />
-                                                <DataGridTextColumn Header="分区" Binding="{Binding Partition}" Width="130" IsReadOnly="True" />
-                                                <DataGridTextColumn Header="目标" Binding="{Binding Target}" Width="140" IsReadOnly="True" />
+                                                <DataGridCheckBoxColumn Header="刷写" Binding="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="50" />
+                                                <DataGridTextColumn Header="分区" Binding="{Binding Partition}" Width="110" IsReadOnly="True" />
+                                                <DataGridTextColumn Header="目标" Binding="{Binding Target}" Width="120" IsReadOnly="True" />
                                                 <DataGridTextColumn Header="镜像" Binding="{Binding FileName}" Width="*" IsReadOnly="True" />
-                                                <DataGridTextColumn Header="大小" Binding="{Binding SizeText}" Width="86" IsReadOnly="True" />
-                                                <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="110" IsReadOnly="True" />
+                                                <DataGridTextColumn Header="大小" Binding="{Binding SizeText}" Width="80" IsReadOnly="True" />
+                                                <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="96" IsReadOnly="True" />
                                             </DataGrid.Columns>
                                         </DataGrid>
                                     </DockPanel>
-                                </Border>
-                                <Border Grid.Row="2" Style="{StaticResource LvdaoCardStyle}" Margin="0,12,0,0">
+                                    </Border>
+                                    <Border Grid.Column="2" Style="{StaticResource LvdaoCardStyle}">
                                     <DockPanel>
                                         <TextBlock DockPanel.Dock="Top" Text="线刷日志" Style="{StaticResource LvdaoSectionTitleStyle}" />
                                         <TextBox x:Name="VisualFlashLogBox" Margin="0,8,0,0" IsReadOnly="True"
@@ -1316,7 +1324,8 @@
                                                  FontFamily="Consolas" FontSize="12"
                                                  Style="{StaticResource LvdaoTextBoxStyle}" />
                                     </DockPanel>
-                                </Border>
+                                    </Border>
+                                </Grid>
                             </Grid>
                         </TabItem>
                         <TabItem Header="设备工具">
