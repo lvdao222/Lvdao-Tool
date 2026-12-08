@@ -47,7 +47,7 @@ public partial class LvdaoWorkbenchWindow
                 return;
             }
 
-            if (device.Mode is "fastboot" or "fastbootd" or "sideload")
+            if (device.Mode is "fastboot" or "fastbootd" or "fastboot-unknown" or "sideload")
             {
                 fields.Add(new LvdaoDeviceField("设备状态", "已连接"));
                 fields.Add(new LvdaoDeviceField("连接类型", LvdaoDeviceProbe.DescribeMode(device.Mode)));
@@ -65,9 +65,11 @@ public partial class LvdaoWorkbenchWindow
                     "locked" => "未解锁",
                     _ => "--"
                 }));
-                fields.Add(new LvdaoDeviceField("提示", device.Mode == "sideload"
-                    ? "Sideload 只能推包；型号和固件要回系统确认"
-                    : "该模式读不到 Android 属性；回到系统后再看固件与 Root"));
+                fields.Add(new LvdaoDeviceField("提示", device.FastbootInfoUnavailable
+                    ? "Fastboot 已连接，但 getvar 超时；重插数据线，或重启到 Bootloader / FastbootD 再试"
+                    : device.Mode == "sideload"
+                        ? "Sideload 只能推包；型号和固件要回系统确认"
+                        : "该模式读不到 Android 属性；回到系统后再看固件与 Root"));
                 DeviceInfoList.ItemsSource = fields;
                 DeviceInfoHint.Text = $"读到 {fields.Count} 项 · {LvdaoDeviceProbe.DescribeMode(device.Mode)} · {DateTime.Now:HH:mm:ss}";
                 return;

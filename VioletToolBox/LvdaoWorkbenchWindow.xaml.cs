@@ -142,11 +142,11 @@ namespace WpfApp1
                 {
                 }
 
-                await LvdaoDeviceProbe.WaitForIdleAsync(TimeSpan.FromSeconds(2));
-                for (var pass = 0; pass < 3; pass++)
+                await LvdaoDeviceProbe.WaitForIdleAsync(TimeSpan.FromSeconds(3));
+                for (var pass = 0; pass < 2; pass++)
                 {
-                    await KillProcessesAsync("adb", "fastboot", "scrcpy", "scrcpy-server");
-                    await Task.Delay(500);
+                    await KillProcessesAsync("adb", "scrcpy", "scrcpy-server");
+                    await Task.Delay(350);
                 }
                 DeleteToolTempDirectories();
                 await Task.Delay(250);
@@ -377,12 +377,16 @@ namespace WpfApp1
             var identity = await LvdaoDeviceProbe.ProbeIdentityAsync(device);
 
             SidebarDeviceText.Text = device.IsOnline
-                ? $"{device.Model} · {LvdaoDeviceProbe.DescribeMode(device.Mode)}"
+                ? device.FastbootInfoUnavailable
+                    ? "Fastboot · 信息读取失败"
+                    : $"{device.Model} · {LvdaoDeviceProbe.DescribeMode(device.Mode)}"
                 : "还没连上";
             SidebarKernelText.Text = identity.Summary;
 
             OverviewDeviceName.Text = device.IsOnline
-                ? $"{device.Model} · {device.Codename}"
+                ? device.FastbootInfoUnavailable
+                    ? "Fastboot 设备 · 信息读取失败"
+                    : $"{device.Model} · {device.Codename}"
                 : "没找到设备";
             var deviceFirmware = string.IsNullOrWhiteSpace(device.Firmware)
                 ? "固件号未读（需回系统确认）"
@@ -1819,6 +1823,11 @@ namespace WpfApp1
         string BootloaderState)
     {
         public bool SupportsAdb => Mode is "adb" or "recovery";
+        public bool FastbootInfoUnavailable =>
+            Mode == "fastboot-unknown"
+            || (Mode is "fastboot" or "fastbootd"
+                && string.IsNullOrWhiteSpace(Model)
+                && string.IsNullOrWhiteSpace(Codename));
     }
 
     public sealed record LvdaoGateResult(bool Passed, string Reason);
@@ -1926,6 +1935,10 @@ namespace WpfApp1
             if (fastbootSerial != null)
             {
                 var vars = await LvdaoFastboot.GetAllVarsAsync(fastbootSerial);
+                if (string.IsNullOrWhiteSpace(vars.GetValueOrDefault("product", ""))
+                    && string.IsNullOrWhiteSpace(vars.GetValueOrDefault("is-userspace", "")))
+                    return new LvdaoDeviceInfo(true, "fastboot-unknown", fastbootSerial,
+                        "", "", "", "", "", "");
                 var product = vars.GetValueOrDefault("product", "");
                 var variant = vars.GetValueOrDefault("variant", "");
                 var userspace = vars.GetValueOrDefault("is-userspace", "");
@@ -1967,6 +1980,10 @@ namespace WpfApp1
                 };
                 return new LvdaoGateResult(false, reason);
             }
+
+            if (device.FastbootInfoUnavailable)
+                return new LvdaoGateResult(false,
+                    "Fastboot 已连接，但 getvar 超时（读不到 product / is-userspace）；重插数据线，或重启到 Bootloader / FastbootD 再试");
 
             if (device.Mode is "fastboot" or "fastbootd")
             {
@@ -2025,6 +2042,7 @@ namespace WpfApp1
             "sideload" => "Recovery（Sideload）",
             "fastboot" => "Fastboot（Bootloader）",
             "fastbootd" => "FastbootD（用户空间）",
+            "fastboot-unknown" => "Fastboot（信息读取失败）",
             "unauthorized" => "ADB 未授权",
             "offline" => "ADB 离线",
             "authorizing" => "ADB 授权中",

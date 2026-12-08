@@ -2075,6 +2075,13 @@ namespace WpfApp1
                 var slot = string.IsNullOrWhiteSpace(device.Slot)
                     ? "a"
                     : device.Slot.TrimStart('_').ToLowerInvariant();
+                if (device.FastbootInfoUnavailable)
+                {
+                    return new LvdaoVisualFlashTarget(false,
+                        "Fastboot 已连接，但 getvar 超时；重插数据线，或重启到 Bootloader / FastbootD 再试",
+                        "fastboot-unknown", device.Serial, "", "", "a", false);
+                }
+
                 if (device.Mode is "fastboot" or "fastbootd")
                 {
                     var passedFastboot = LvdaoDeviceProbe.IsSupportedCodename(device.Codename)
