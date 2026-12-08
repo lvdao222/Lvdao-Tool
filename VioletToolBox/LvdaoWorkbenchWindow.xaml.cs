@@ -537,6 +537,39 @@ namespace WpfApp1
                 LvdaoShell.OpenPath(_settings.OutputDirectory);
         }
 
+        private void OpenNotice_Click(object sender, RoutedEventArgs e)
+        {
+            var notice = Path.Combine(AppContext.BaseDirectory, "NOTICE.md");
+            if (File.Exists(notice))
+            {
+                LvdaoShell.OpenPath(notice);
+                return;
+            }
+
+            var license = Path.Combine(AppContext.BaseDirectory, "LICENSE");
+            if (File.Exists(license))
+                LvdaoShell.OpenPath(license);
+            else
+                WpfMessageBox.Show("找不到 NOTICE.md 或 LICENSE。源码与许可见 https://github.com/lvdao222/Lvdao-Tool",
+                    "许可与署名", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void OpenUpstreamRepo_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "https://github.com/Smart-Paocai/VioletToolBox",
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                WpfMessageBox.Show($"打开失败：{ex.Message}", "上游仓库", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
         private void BrowseFlashImage_Click(object sender, RoutedEventArgs e)
         {
             var dialog = new WpfOpenFileDialog

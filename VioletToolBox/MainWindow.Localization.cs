@@ -236,6 +236,17 @@ namespace WpfApp1
 
                 // About and common actions
                 ["项目作者"] = "Author",
+                ["上游原作者"] = "Upstream Author",
+                ["VioletToolBox 原作者"] = "Original VioletToolBox Author",
+                ["上游项目"] = "Upstream Project",
+                ["上游 VioletToolBox 由哔哩哔哩UP主“泡菜学不会”开发。本工具箱是基于上游的本地修改版，遵循 GPL-3.0，不代表上游作者的认可或背书。"] =
+                    "VioletToolBox was created by Bilibili creator \"Paocai Xuebuhui\". This toolbox is a local fork of the upstream project under GPL-3.0 and is not endorsed by the original author.",
+                ["本工具箱基于泡菜（Smart-Paocai）的 VioletToolBox 修改，源码遵循 GPL-3.0。下面保留的是上游作者的社交主页，方便你找到原项目。"] =
+                    "This toolbox is based on Smart-Paocai's VioletToolBox and is licensed under GPL-3.0. The links below are the upstream author's social profiles, kept so you can find the original project.",
+                ["特别鸣谢上游贡献者"] = "Upstream Contributors",
+                ["鸣谢上游贡献者"] = "Upstream Contributors",
+                ["滤叨工具箱 · 旧版工具"] = "Lvdao ToolBox - Legacy Tool",
+                ["滤叨工具箱 · 旧版"] = "Lvdao ToolBox - Legacy",
                 ["支持开发者"] = "Support Development",
                 ["感谢支持"] = "Thank You",
                 ["社交媒体"] = "Social Media",
@@ -690,6 +701,17 @@ namespace WpfApp1
 
                 // About and common actions
                 ["项目作者"] = "作者",
+                ["上游原作者"] = "上流の原作者",
+                ["VioletToolBox 原作者"] = "VioletToolBox 原作者",
+                ["上游项目"] = "上流プロジェクト",
+                ["上游 VioletToolBox 由哔哩哔哩UP主“泡菜学不会”开发。本工具箱是基于上游的本地修改版，遵循 GPL-3.0，不代表上游作者的认可或背书。"] =
+                    "VioletToolBox は Bilibili の投稿者「泡菜学不会」が開発したものです。本ツールボックスは上流プロジェクトのローカル改変版で、GPL-3.0 に従いますが、原作者の承認や推奨を意味するものではありません。",
+                ["本工具箱基于泡菜（Smart-Paocai）的 VioletToolBox 修改，源码遵循 GPL-3.0。下面保留的是上游作者的社交主页，方便你找到原项目。"] =
+                    "本ツールボックスは泡菜（Smart-Paocai）の VioletToolBox を基に改変したもので、ソースコードは GPL-3.0 に従います。以下のリンクは上流作者の SNS で、元プロジェクトを見つけるために残しています。",
+                ["特别鸣谢上游贡献者"] = "上流の貢献者",
+                ["鸣谢上游贡献者"] = "上流の貢献者",
+                ["滤叨工具箱 · 旧版工具"] = "Lvdao ToolBox・旧版ツール",
+                ["滤叨工具箱 · 旧版"] = "Lvdao ToolBox・旧版",
                 ["支持开发者"] = "開発を支援",
                 ["感谢支持"] = "ありがとうございます",
                 ["社交媒体"] = "SNS",

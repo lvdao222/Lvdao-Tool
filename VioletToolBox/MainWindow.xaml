@@ -1725,9 +1725,6 @@
                                                              Text="0MB流量."
                                                              Foreground="#FF28A745"
                                                              FontWeight="Bold"/>
-                                                        <Run Text="   "/>
-                                                        <Hyperlink NavigateUri="https://violettool.top/others/donate.html"
-                                                                   RequestNavigate="AutorootDonateLink_RequestNavigate">点击赞赏</Hyperlink>
                                                     </TextBlock>
                                                     <ProgressBar x:Name="AutorootProgressBar"
                                                                  Grid.Row="1"
@@ -8261,7 +8258,7 @@
                                 <StackPanel Margin="16,12,16,24">
 
                                     <!-- 作者区域 -->
-                                    <TextBlock Text="项目作者" Style="{StaticResource AboutSectionTitleStyle}"/>
+                                    <TextBlock Text="上游原作者" Style="{StaticResource AboutSectionTitleStyle}"/>
                                     <Border Style="{StaticResource AboutCardStyle}" Margin="0,0,0,14">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
@@ -8278,9 +8275,9 @@
                                             <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
                                                 <TextBlock Text="泡菜" FontSize="18" FontWeight="SemiBold" Foreground="#FF1F2328"/>
                                                 <Border Background="#FFDDF4FF" BorderBrush="#FF54AEFF" BorderThickness="1" CornerRadius="6" Padding="9,4" HorizontalAlignment="Left" Margin="0,6,0,8">
-                                                    <TextBlock Text="前后端开发 &amp; 核心架构" FontSize="12" Foreground="#FF0969DA" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="VioletToolBox 原作者" FontSize="12" Foreground="#FF0969DA" FontWeight="SemiBold"/>
                                                 </Border>
-                                                <TextBlock Text="该项目由哔哩哔哩UP主”泡菜学不会“开发，开发此项目希望能为安卓玩机生态贡献自己的一份力量。"
+                                                <TextBlock Text="上游 VioletToolBox 由哔哩哔哩UP主“泡菜学不会”开发。本工具箱是基于上游的本地修改版，遵循 GPL-3.0，不代表上游作者的认可或背书。"
                                                            Style="{StaticResource AboutBodyTextStyle}"/>
                                             </StackPanel>
                                         </Grid>
@@ -8301,9 +8298,9 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
 
-                                            <!-- 收款码区域 -->
-                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="支持开发者" FontSize="15" FontWeight="SemiBold" Foreground="#FF1F2328"/>
-                                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,12,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                            <!-- 收款码区域（本地版隐藏，保留代码便于恢复） -->
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="支持开发者" FontSize="15" FontWeight="SemiBold" Foreground="#FF1F2328" Visibility="Collapsed"/>
+                                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,12,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed">
                                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                     <StackPanel Margin="0,0,12,0">
                                                         <Border Width="132" Height="132" CornerRadius="6" BorderBrush="#FFD0D7DE" BorderThickness="1" Background="#FFF6F8FA" Padding="6">
@@ -8320,13 +8317,13 @@
                                                 </StackPanel>
                                             </StackPanel>
 
-                                            <!-- 分割线 -->
-                                            <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="2" Background="#FFD0D7DE"/>
+                                            <!-- 分割线（收款码隐藏时一并隐藏） -->
+                                            <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="2" Background="#FFD0D7DE" Visibility="Collapsed"/>
 
                                             <!-- 社交媒体区域 -->
-                                            <StackPanel Grid.Row="0" Grid.RowSpan="2" Grid.Column="4" VerticalAlignment="Center">
-                                                <TextBlock Text="感谢支持" FontSize="15" FontWeight="SemiBold" Foreground="#FF1F2328" Margin="0,0,0,8"/>
-                                                <TextBlock Style="{StaticResource AboutBodyTextStyle}" Margin="0,0,0,16"><Run Text="如果您喜欢本程序，欢迎赞赏支持，金额不限。您的支持是本程序持续免费维护和改进的动力！"/></TextBlock>
+                                            <StackPanel Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="5" VerticalAlignment="Center">
+                                                <TextBlock Text="上游项目" FontSize="15" FontWeight="SemiBold" Foreground="#FF1F2328" Margin="0,0,0,8"/>
+                                                <TextBlock Style="{StaticResource AboutBodyTextStyle}" Margin="0,0,0,16"><Run Text="本工具箱基于泡菜（Smart-Paocai）的 VioletToolBox 修改，源码遵循 GPL-3.0。下面保留的是上游作者的社交主页，方便你找到原项目。"/></TextBlock>
 
                                                 <TextBlock Text="社交媒体" FontSize="13" FontWeight="SemiBold" Foreground="#FF656D76" Margin="0,0,0,7"/>
 
@@ -8359,7 +8356,7 @@
                                             </StackPanel>
                                         </Grid>
                                     </Border>
-                                    <TextBlock Style="{StaticResource AboutSectionTitleStyle}"><Run Text="特别"/><Run Text="鸣谢以下成员对代码的贡献"/><Run Language="zh-cn" Text="（按加入时间排序）"/></TextBlock>
+                                    <TextBlock Style="{StaticResource AboutSectionTitleStyle}"><Run Text="特别"/><Run Text="鸣谢上游贡献者"/><Run Language="zh-cn" Text="（按加入时间排序）"/></TextBlock>
 
                                     <!-- 鸣谢开发成员 -->
                                     <Border Style="{StaticResource AboutCardStyle}" Margin="0,0,0,14">
@@ -8593,9 +8590,9 @@
                                         </StackPanel>
                                     </Border>
 
-                                    <!-- 赞助名单 -->
-                                    <TextBlock Text="赞助与支持" Style="{StaticResource AboutSectionTitleStyle}"/>
-                                    <Border Style="{StaticResource AboutCardStyle}">
+                                    <!-- 赞助名单（本地版隐藏，保留代码便于恢复） -->
+                                    <TextBlock Text="赞助与支持" Style="{StaticResource AboutSectionTitleStyle}" Visibility="Collapsed"/>
+                                    <Border Style="{StaticResource AboutCardStyle}" Visibility="Collapsed">
                                         <StackPanel>
                                             <TextBlock Text="感谢以下用户的慷慨捐赠，你们的支持是工具持续免费维护的动力！" Style="{StaticResource AboutBodyTextStyle}" Margin="0,0,0,12"/>
                                             <WrapPanel>
