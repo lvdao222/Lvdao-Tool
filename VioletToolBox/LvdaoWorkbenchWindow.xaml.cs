@@ -63,12 +63,18 @@ namespace WpfApp1
         private bool _loadingConfig;
         private bool _cleanupRunning;
         private bool _cleanupCompleted;
+        private readonly DispatcherTimer _devicePollTimer;
+        private bool _devicePollInProgress;
+        private int _disconnectedPolls;
+        private string _lastDeviceSignature = "";
 
         public LvdaoWorkbenchWindow()
         {
             Environment.SetEnvironmentVariable("LVDAO_LOCAL_NO_UPDATE", "1");
             InitializeComponent();
             _settings = LvdaoLocalSettings.Load();
+            _devicePollTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+            _devicePollTimer.Tick += DevicePollTimer_Tick;
             InitializeAllConfigFields();
 
             IdentityList.ItemsSource = _identityRows;
@@ -98,7 +104,70 @@ namespace WpfApp1
             Loaded += async (_, _) => await RefreshOverviewAsync();
             Loaded += async (_, _) => await RefreshDriverStatusAsync();
             Closing += LvdaoWorkbenchWindow_Closing;
+            _devicePollTimer.Start();
         }
+
+        private async void DevicePollTimer_Tick(object? sender, EventArgs e) =>
+            await PollDeviceAsync();
+
+        private async Task PollDeviceAsync()
+        {
+            if (_devicePollInProgress || _cleanupRunning || _visualFlashBusy || _buildProcess != null
+                || _flashPrepareCts != null || _visualFlashCts != null)
+                return;
+            if (!IsVisible || WindowState == WindowState.Minimized)
+                return;
+
+            _devicePollInProgress = true;
+            try
+            {
+                var device = await LvdaoDeviceProbe.ProbeAsync();
+                if (!device.IsOnline)
+                {
+                    _disconnectedPolls++;
+                    if (_disconnectedPolls < 3)
+                        return;
+
+                    var offlineSignature = DeviceSignature(device);
+                    if (offlineSignature == _lastDeviceSignature)
+                        return;
+
+                    _lastDeviceSignature = offlineSignature;
+                    await RefreshOverviewAsync();
+                    if (DevicePage.Visibility == Visibility.Visible)
+                        await RefreshDeviceInfoAsync();
+                    if (FlashPage.Visibility == Visibility.Visible)
+                        await RefreshFlashGateAsync();
+                    if (VisualFlashPage.Visibility == Visibility.Visible)
+                        await RefreshVisualFlashGateAsync();
+                    return;
+                }
+
+                _disconnectedPolls = 0;
+                var signature = DeviceSignature(device);
+                if (signature == _lastDeviceSignature)
+                    return;
+
+                await Task.Delay(1000);
+                await RefreshOverviewAsync();
+                if (DevicePage.Visibility == Visibility.Visible)
+                    await RefreshDeviceInfoAsync();
+                if (FlashPage.Visibility == Visibility.Visible)
+                    await RefreshFlashGateAsync();
+                if (VisualFlashPage.Visibility == Visibility.Visible)
+                    await RefreshVisualFlashGateAsync();
+            }
+            catch
+            {
+            }
+            finally
+            {
+                _devicePollInProgress = false;
+            }
+        }
+
+        private static string DeviceSignature(LvdaoDeviceInfo device) =>
+            $"{device.IsOnline}|{device.Mode}|{device.Serial}|{device.Firmware}|{device.Slot}";
 
         private async void LvdaoWorkbenchWindow_Closing(object? sender, CancelEventArgs e)
         {
@@ -124,6 +193,7 @@ namespace WpfApp1
 
             e.Cancel = true;
             _cleanupRunning = true;
+            _devicePollTimer.Stop();
             Hide();
             Window? cleanupDialog = null;
             try
@@ -373,6 +443,7 @@ namespace WpfApp1
         {
             StatusText.Text = "雫正在找设备…";
             var device = await LvdaoDeviceProbe.ProbeAsync();
+            _lastDeviceSignature = DeviceSignature(device);
             var gate = LvdaoDeviceProbe.EvaluateGate(device, EffectiveOosVersion());
             var identity = await LvdaoDeviceProbe.ProbeIdentityAsync(device);
 
