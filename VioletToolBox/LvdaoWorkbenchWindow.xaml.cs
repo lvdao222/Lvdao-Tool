@@ -61,6 +61,8 @@ namespace WpfApp1
         private bool _visualFlashBusy;
         private string? _selectedDocPath;
         private bool _loadingConfig;
+        private bool _cleanupRunning;
+        private bool _cleanupCompleted;
 
         public LvdaoWorkbenchWindow()
         {
@@ -95,6 +97,156 @@ namespace WpfApp1
             NavList.SelectedIndex = 0;
             Loaded += async (_, _) => await RefreshOverviewAsync();
             Loaded += async (_, _) => await RefreshDriverStatusAsync();
+            Closing += LvdaoWorkbenchWindow_Closing;
+        }
+
+        private async void LvdaoWorkbenchWindow_Closing(object? sender, CancelEventArgs e)
+        {
+            if (_cleanupCompleted)
+                return;
+            if (_cleanupRunning)
+            {
+                e.Cancel = true;
+                return;
+            }
+
+            if (_buildProcess != null || _visualFlashBusy || _flashPrepareCts != null)
+            {
+                var answer = WpfMessageBox.Show(
+                    "还有编译或刷写任务在跑。关闭会中止任务并清理现场，继续吗？",
+                    "确认关闭", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                if (answer != MessageBoxResult.Yes)
+                {
+                    e.Cancel = true;
+                    return;
+                }
+            }
+
+            e.Cancel = true;
+            _cleanupRunning = true;
+            Hide();
+            Window? cleanupDialog = null;
+            try
+            {
+                cleanupDialog = ShowCleanupDialog();
+                await Task.Delay(180);
+
+                _flashPrepareCts?.Cancel();
+                _visualFlashCts?.Cancel();
+                try
+                {
+                    if (_buildProcess != null)
+                        _buildProcess.Kill(entireProcessTree: true);
+                }
+                catch
+                {
+                }
+
+                await LvdaoDeviceProbe.WaitForIdleAsync(TimeSpan.FromSeconds(2));
+                for (var pass = 0; pass < 3; pass++)
+                {
+                    await KillProcessesAsync("adb", "fastboot", "scrcpy", "scrcpy-server");
+                    await Task.Delay(500);
+                }
+                DeleteToolTempDirectories();
+                await Task.Delay(250);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"关闭清理失败：{ex.Message}");
+            }
+            finally
+            {
+                cleanupDialog?.Close();
+                _cleanupCompleted = true;
+                _cleanupRunning = false;
+                Close();
+            }
+        }
+
+        private Window ShowCleanupDialog()
+        {
+            var dialog = new Window
+            {
+                Title = "正在清理",
+                Width = 320,
+                Height = 150,
+                Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                ResizeMode = ResizeMode.NoResize,
+                WindowStyle = WindowStyle.ToolWindow,
+                ShowInTaskbar = false,
+                Topmost = true,
+                Content = new StackPanel
+                {
+                    Margin = new Thickness(22),
+                    Children =
+                    {
+                        new TextBlock
+                        {
+                            Text = "雫正在清理工具痕迹，稍等喵…",
+                            FontSize = 14,
+                            HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+                            Margin = new Thickness(0, 16, 0, 16)
+                        },
+                        new System.Windows.Controls.ProgressBar
+                        {
+                            IsIndeterminate = true,
+                            Height = 14
+                        }
+                    }
+                }
+            };
+            dialog.Show();
+            return dialog;
+        }
+
+        private static async Task KillProcessesAsync(params string[] names)
+        {
+            foreach (var name in names)
+            {
+                Process[] processes;
+                try
+                {
+                    processes = Process.GetProcessesByName(name);
+                }
+                catch
+                {
+                    continue;
+                }
+
+                foreach (var process in processes)
+                {
+                    try
+                    {
+                        process.Kill(entireProcessTree: true);
+                        await Task.WhenAny(process.WaitForExitAsync(), Task.Delay(1200));
+                    }
+                    catch
+                    {
+                    }
+                    finally
+                    {
+                        process.Dispose();
+                    }
+                }
+            }
+        }
+
+        private static void DeleteToolTempDirectories()
+        {
+            foreach (var name in new[] { "LvdaoFlash", "LvdaoApk", "LvdaoDriver" })
+            {
+                var path = Path.Combine(Path.GetTempPath(), name);
+                try
+                {
+                    if (Directory.Exists(path))
+                        Directory.Delete(path, true);
+                }
+                catch
+                {
+                }
+            }
         }
 
         private void NavList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -1683,6 +1835,19 @@ namespace WpfApp1
     {
         private const string FirmwarePrefix = "CPH2653_17.";
         private static readonly SemaphoreSlim ProbeLock = new(1, 1);
+
+        public static async Task WaitForIdleAsync(TimeSpan timeout)
+        {
+            using var cts = new CancellationTokenSource(timeout);
+            try
+            {
+                await ProbeLock.WaitAsync(cts.Token);
+                ProbeLock.Release();
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        }
 
         public static bool IsSupportedCodename(string? codename) =>
             !string.IsNullOrWhiteSpace(codename)
