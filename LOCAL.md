@@ -8,6 +8,8 @@
 
 ## 启动
 
+重复启动只会把已有窗口拉到前台，不会开第二个进程。
+
 ```powershell
 $env:PATH="$env:LOCALAPPDATA\Microsoft\dotnet;$env:PATH"
 dotnet build 'VioletToolBox\SmartTool.csproj' -c Debug -v minimal
